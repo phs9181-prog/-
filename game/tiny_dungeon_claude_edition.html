@@ -22,6 +22,16 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 #pad button.sm{width:44px;height:44px;font-size:14px;align-self:flex-start}
 #pad button.on{background:rgba(214,58,90,.85)}
 @media (pointer:coarse){#pad{display:flex}p{display:none}}
+/* 휴대폰/태블릿: 안내 문구가 없으니 화면 전체를 써서 16:9 비율 그대로 최대 크기로 (가로 모드에서 높이를 꽉 채움) */
+@media (pointer:coarse){
+ body{gap:0}
+ canvas{width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 16 / 9));
+  width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 16 / 9))}
+}
+@media (pointer:coarse) and (orientation:landscape){
+ #pad{padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
+ #pad button{background:rgba(42,33,71,.5)}
+}
 </style>
 </head>
 <body>
