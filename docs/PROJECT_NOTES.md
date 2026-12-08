@@ -5,7 +5,7 @@
 ## 파일
 - tiny_dungeon_claude_edition.html : 현재 게임 (단일 HTML, 스프라이트 base64 내장)
 - sprite_boxer.png / sprite_guardian.png : 정리된 스프라이트 시트 (훅 행 포함 버전은 *_with_hook.png)
-- sprite_boxer_with_hook.png, sprite_guardian_with_hook.png : 현재 게임에 쓰는 시트 (448x750, 칸 112x150, 5행)
+- sprite_boxer_with_hook.png, sprite_guardian_with_hook.png : 현재 게임에 쓰는 시트 (448x900, 칸 112x150, 6행: 5행이 피격)
 - hook_row.png : 훅 4프레임 (ChatGPT 생성본을 정리한 것)
 - 원본: tiny_dungeon_godot_v1_4_fullscreen_combat_polish.zip (Godot 프로젝트)
 - 코드 검토 보고서(Claude Doc): https://claude.ai/artifact/Yc2i44g8x1XcwqZmYj85GX
