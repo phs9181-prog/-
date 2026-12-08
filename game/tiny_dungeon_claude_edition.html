@@ -28,6 +28,15 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
  canvas{width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 16 / 9));
   width:min(calc(100vw - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)),calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 16 / 9))}
 }
+/* 가로 모드(휴대폰): 높이는 항상 꽉 채움. 폭은 16:9가 들어가면 16:9, 화면이 그보다 좁으면 폭도 꽉 채워 비율을 늘림 */
+@media (orientation:landscape) and (pointer:coarse),(orientation:landscape) and (max-height:600px){
+ :root{padding:0}
+ body{gap:0}
+ p{display:none}
+ canvas{aspect-ratio:auto;max-width:none;
+  height:100vh;width:min(100vw,calc(100vh * 16 / 9));
+  height:100dvh;width:min(100vw,calc(100dvh * 16 / 9))}
+}
 @media (pointer:coarse) and (orientation:landscape){
  #pad{padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
  #pad button{background:rgba(42,33,71,.5)}
