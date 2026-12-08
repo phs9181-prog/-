@@ -1,6 +1,6 @@
 > 이 문서는 Godot 이식 직후 남긴 작업 노트입니다. 최신 현황은 [STATUS.md](STATUS.md)를 보세요. (캐릭터 이름과 슬롯 수는 이후 바뀜)
 
-# Tiny Dungeon: Claude Edition - 진행 상황 노트
+# 렘넌츠 (원래 이름 Tiny Dungeon: Claude Edition) - 진행 상황 노트
 
 ## 파일
 - tiny_dungeon_claude_edition.html : 현재 게임 (단일 HTML, 스프라이트 base64 내장)
