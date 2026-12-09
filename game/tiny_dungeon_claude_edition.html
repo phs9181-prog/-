@@ -347,10 +347,10 @@ function dmgE(e,dmg,kb,from,chain){
  if(e.dead)return;
  const m=arguments[5]||{},dir=Math.sign(e.x-from||1);
  if(e.d.boss){e.hp-=dmg;e.fl=.08;if(!e.st)e.vx=dir*kb*.12;
-  if(e.st==='wind'&&G.stats.gloveBreak&&!chain&&!(e.brk>0)){e.st=null;e.acd=1.4;e.brk=4;popText(e.x,e.y-e.d.h-30,'움찔!','#ffd36a');shake=Math.max(shake,.2)}} /* 보스: 끊기지 않고 거의 안 밀림. 권투 글러브는 준비 동작만, 4초에 한 번 끊음 */
+  if(e.st==='wind'&&G.stats.gloveBreak&&!chain&&!(e.brk>0)){e.st=null;e.acd=1.4;e.brk=4;shake=Math.max(shake,.2)}} /* 보스: 끊기지 않고 거의 안 밀림. 권투 글러브는 준비 동작만, 4초에 한 번 끊음 */
  else{
  const atking=e.st==='wind'||e.st==='act';
- if(atking&&G.stats.gloveBreak&&!chain){e.st=null;e.acd=Math.max(e.acd,1.2);e.stun=.45;e.vx=dir*Math.max(kb,300);popText(e.x,e.y-(e.d.fly?60:e.d.h)-20,'움찔!','#ffd36a');shake=Math.max(shake,.15);e.hp-=dmg;e.fl=.15} /* 권투 글러브: 공격하는 적을 때리면 움찔하며 공격이 끊김 */
+ if(atking&&G.stats.gloveBreak&&!chain){e.st=null;e.acd=Math.max(e.acd,1.2);e.stun=.45;e.vx=dir*Math.max(kb,300);shake=Math.max(shake,.15);e.hp-=dmg;e.fl=.15} /* 권투 글러브: 공격하는 적을 때리면 움찔하며 공격이 끊김 */
  else if(atking){e.hp-=dmg;e.fl=.1} /* 공격 중(준비 동작 포함)에는 맞아도 끊기지 않고 밀리지도 않음 */
  else{if(e.st){e.st=null;e.acd=Math.max(e.acd,.9)}
  e.hp-=dmg;e.fl=.1;e.stun=Math.max(e.stun,.18+kb/1400);e.vx=dir*kb*(e.d.fly?1.2:1);}}
