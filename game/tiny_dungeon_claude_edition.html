@@ -72,10 +72,9 @@ const W=960,H=540,FL=470,ATK=.32;
 const MOVES=[
  {d:.24,a:.04,b:.12,c:.11,kb:330,up:0,hs:.05,sh:.10,lunge:260,mul:1,ext:0},     /* 잽 */
  {d:.26,a:.05,b:.14,c:.12,kb:400,up:0,hs:.06,sh:.13,lunge:320,mul:1,ext:0},     /* 크로스 */
- {d:.34,a:.10,b:.20,c:.24,kb:520,up:-420,hs:.10,sh:.20,lunge:400,mul:1.5,ext:28}, /* 훅 (띄움) */
  {d:.40,a:.13,b:.23,c:9,kb:900,up:-160,hs:.13,sh:.28,lunge:480,mul:2,ext:56,kick:1} /* 발차기 (마무리, 2배 피해, 멀리 날림) */
 ];
-const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 훅 → 발차기 */
+const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
 const SP_T=.55,SP_REL=.22,SP_GAIN=.07,SP_KILL=.1; /* 필살기: 전체 길이, 차는 순간, 타격당 게이지, 처치 보너스 */
 const WAVE_V=1050,WAVE_L=.95;   /* 필살기 참격파: 속도, 지속 시간 */
 const DASH_T=.16,DASH_V=950;      /* 대시: 짧고 빠르게 */
@@ -174,8 +173,8 @@ if(p.roll>0)return 10;
  if(p.flip>0)return 10;
  if(p.dash>0){const a=1-p.dash/DASH_T;return a<.3?28:a<.75?29:30} /* 대시 3프레임 (행 7): 출발 → 돌진 → 멈춤 */
  if(p.landT>0&&p.gr&&!(p.atk>0))return p.landT>LAND_T*.45?32:33; /* 착지 2프레임 (행 8): 깊게 웅크림 → 가드로 일어남 */
-if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(p.last===3)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
- if(p.last===2)return a<.22?16:a<.45?17:a<.8?18:19;return a<.25?12:a<.7?(p.last===0?13:14):15}
+if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
+ return a<.25?12:a<.7?(p.last===0?13:14):15}
  if(!p.gr){const v=p.vy;return v<-350?8:v<-80?9:v<100?10:11}
  if(Math.abs(p.vx)>10)return 4+((t*10)|0)%4;
  if(p.idleT>IDLE_WAIT){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
@@ -197,7 +196,7 @@ function drawSpr(p){
 if(p.dash>0){for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  g.globalAlpha=ga;g.drawImage(IMG,sx,sy,FW,FH,-dw/2,-SB*SS*k,dw,dh);
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
- const kk=p.atk>0&&p.last===3?1-p.atk/p.atkD:-1,sk=p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
+ const kk=p.atk>0&&MOVES[p.last].kick?1-p.atk/p.atkD:-1,sk=p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
   g.beginPath();g.arc(20,-70,big?110:80,-1.1+q*.6,.7+q*.5);g.stroke();g.lineWidth=big?5:3;g.strokeStyle='#fff';g.beginPath();g.arc(20,-70,big?96:68,-1+q*.6,.6+q*.5);g.stroke()}
  if(p.spT>SP_T-SP_REL){const q=(SP_T-p.spT)/SP_REL;g.globalAlpha=.4+q*.5;g.strokeStyle='#9fe0ff';g.lineWidth=4+q*4;g.beginPath();g.arc(0,-70,120-q*80,0,7);g.stroke()} /* 필살기 모으기: 기가 모이는 고리 */
@@ -266,7 +265,7 @@ function dmgE(e,dmg,kb,from,chain){
  if(e.dead)return;
  const m=arguments[5]||{},dir=Math.sign(e.x-from||1);
  e.hp-=dmg;e.fl=.1;e.stun=Math.max(e.stun,.18+kb/1400);e.vx=dir*kb*(e.d.fly?1.2:1);
- if(m.up){if(e.d.fly)e.vy=m.up*.6;else{e.vy=m.up;e.y-=2}} /* 훅: 띄워 올림 */
+ if(m.up){if(e.d.fly)e.vy=m.up*.6;else{e.vy=m.up;e.y-=2}} /* 띄워 올림 */
  if(!chain){impact(e.x-dir*e.d.w*.3,e.y-e.d.h*.55,dir,m.up);hs=Math.max(hs,m.hs||.04);shake=Math.max(shake,m.sh||.1)}
  else{spark(e.x,e.y-20,'#fff');shake=Math.max(shake,.08)}
  if(e.hp<=0){e.dead=1;G.kills++;spark(e.x,e.y-16,e.d.col,18);hs=Math.max(hs,(m.hs||.04)+.04);shake=Math.max(shake,.2);if(!chain)flash=.06;emit('kill',e)}
