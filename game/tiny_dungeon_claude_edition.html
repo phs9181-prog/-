@@ -162,8 +162,9 @@ const RELICS=[
  {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 위아래로 두 개',need:c=>!!c.sp,mod:s=>{s.twin=1}},
  {id:'spin',ic:'🌪️',name:'회오리 차기',desc:'필살기가 주변 전체 회전차기로 바뀌고 포자 등 투사체를 되받아침',need:c=>!!c.sp,mod:s=>{s.spin=1}},
  {id:'ember',ic:'✨',name:'남는 기운',desc:'참격파가 지나간 자리에 잠깐 불꽃 바닥',need:c=>!!c.sp,mod:s=>{s.ember=1}},
- {id:'callus',ic:'✊',name:'전사의 굳은살',tag:'fist',desc:'주먹 유물(🥊🧣⚡🩹🔔✊) 1개당 공격 속도 +10%',mod:s=>{s.callus=1}},
+ {id:'callus',ic:'✊',name:'전사의 굳은살',tag:'fist',desc:'주먹 유물(🥊🧣⚡🩹🔔✊🧤) 1개당 공격 속도 +10%',mod:s=>{s.callus=1}},
  {id:'mirror',ic:'🪞',name:'깨진 거울',desc:'오른쪽 옆 칸 유물의 수치·발동 효과를 한 번 더 (P에서 자리 바꾸기)',mirror:1},
+ {id:'boxglove',ic:'🧤',name:'권투 글러브',tag:'fist',desc:'공격 중인 몬스터를 때리면 움찔하며 공격이 끊김 (보스는 준비 동작만)',mod:s=>{s.gloveBreak=1}},
  {id:'medal',ic:'🏅',name:'저주받은 메달',desc:'유물 슬롯 -1 (넘치면 마지막 유물 버림), 다른 유물 수치 효과 1.5배',mod:s=>{s.medal=1}}
 ];
 const MSX=3.4,MSY=4.3; /* 땅 몬스터 그리기 배율(가로, 세로): 잽·훅 주먹 높이(바닥에서 약 128px)가 몬스터 윗부분에 닿도록 키를 약 146px로. 박쥐는 2 */
@@ -311,7 +312,7 @@ function ground(o,py,hw,noPl){
  if(!noPl&&o.vy>=0)for(const q of G.plats)if(py<=q.y+1&&o.y>=q.y&&o.x+hw>q.x&&o.x-hw<q.x+q.w)return q.y;
  return null;
 }
-/* 아슬아슬 회피: 회피 중에 원래 맞았을 적 몸통·공격·포자가 몸에 겹치면 발동 (회피 1번에 1회) */
+/* 아슬아슬 회피: 회피 중에 적의 공격(공격 중인 몸통, 포자, 보스 충격파)이 몸에 겹치면 발동 (회피 1번에 1회). 그냥 서 있는 적과 겹치는 건 안 침 */
 function perfectDodge(){const p=G.p;if(p.pd)return;p.pd=1;if(!G.stats.counter)return;p.cnt=1;hs=Math.max(hs,.07);popText(p.x,p.y-170,'반격 준비!','#ff6a8a');fx.push({x:p.x,y:p.y-70,ring:1,l:.25,L:.25,r:90,c:'#ff6a8a'})}
 const overlap=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
 function spark(x,y,c,n){for(let i=0;i<(n||6);i++)fx.push({x,y,vx:rnd(-160,160),vy:rnd(-260,-40),l:rnd(.25,.5),c})}
@@ -324,11 +325,15 @@ function dust(x,y,dir,n){for(let i=0;i<n;i++)fx.push({x:x+rnd(-14,14),y:y-4,vx:d
 function dmgE(e,dmg,kb,from,chain){
  if(e.dead)return;
  const m=arguments[5]||{},dir=Math.sign(e.x-from||1);
- if(e.d.boss){e.hp-=dmg;e.fl=.08;if(!e.st)e.vx=dir*kb*.12;} /* 보스: 끊기지 않고 거의 안 밀림 */
+ if(e.d.boss){e.hp-=dmg;e.fl=.08;if(!e.st)e.vx=dir*kb*.12;
+  if(e.st==='wind'&&G.stats.gloveBreak&&!chain&&!(e.brk>0)){e.st=null;e.acd=1.4;e.brk=4;popText(e.x,e.y-e.d.h-30,'움찔!','#ffd36a');shake=Math.max(shake,.2)}} /* 보스: 끊기지 않고 거의 안 밀림. 권투 글러브는 준비 동작만, 4초에 한 번 끊음 */
  else{
- if(e.st){e.st=null;e.acd=Math.max(e.acd,.9)} /* 맞으면 공격 준비/공격이 끊김 */
- e.hp-=dmg;e.fl=.1;e.stun=Math.max(e.stun,.18+kb/1400);e.vx=dir*kb*(e.d.fly?1.2:1);}
- if(m.up&&!e.d.boss){if(e.d.fly)e.vy=m.up*.6;else{e.vy=m.up;e.y-=2}} /* 띄워 올림 */
+ const atking=e.st==='wind'||e.st==='act';
+ if(atking&&G.stats.gloveBreak&&!chain){e.st=null;e.acd=Math.max(e.acd,1.2);e.stun=.45;e.vx=dir*Math.max(kb,300);popText(e.x,e.y-(e.d.fly?60:e.d.h)-20,'움찔!','#ffd36a');shake=Math.max(shake,.15);e.hp-=dmg;e.fl=.15} /* 권투 글러브: 공격하는 적을 때리면 움찔하며 공격이 끊김 */
+ else if(atking){e.hp-=dmg;e.fl=.1} /* 공격 중(준비 동작 포함)에는 맞아도 끊기지 않고 밀리지도 않음 */
+ else{if(e.st){e.st=null;e.acd=Math.max(e.acd,.9)}
+ e.hp-=dmg;e.fl=.1;e.stun=Math.max(e.stun,.18+kb/1400);e.vx=dir*kb*(e.d.fly?1.2:1);}}
+ if(m.up&&!e.d.boss&&!e.st){if(e.d.fly)e.vy=m.up*.6;else{e.vy=m.up;e.y-=2}} /* 띄워 올림 */
  if(!chain){impact(e.x-dir*e.d.w*.3,e.y-e.d.h*.55,dir,m.up);hs=Math.max(hs,m.hs||.04);shake=Math.max(shake,m.sh||.1)}
  else{spark(e.x,e.y-20,'#fff');shake=Math.max(shake,.08)}
  if(e.hp<=0){e.dead=1;G.kills++;spark(e.x,e.y-16,e.d.col,18);dropGold(e);if(e.d.boss){shake=.5;flash=.15;hs=.25;for(let i=0;i<4;i++)spark(e.x+rnd(-80,80),e.y-rnd(40,180),e.d.col,20);G.msg='슬라임 왕 처치!';G.msgT=2}hs=Math.max(hs,(m.hs||.04)+.04);shake=Math.max(shake,.2);if(!chain)flash=.06;emit('kill',e)}
@@ -492,7 +497,7 @@ function updEnemies(dt){
 if(!d.fly){const py=e.y,fall=e.vy;e.vy+=2200*dt;e.y+=e.vy*dt;const gy=ground(e,py,10,d.boss||e.st==='act'&&e.ty+70>e.y+20);if(gy!=null){e.y=gy;e.vy=0; /* 점프 공격은 목표가 아래면 발판을 지나침 */
    if(e.st==='act'&&e.k==='slime'&&e.stT<1.1){e.st='rec';e.stT=.45;e.vx=0;shake=Math.max(shake,.1);dust(e.x,e.y,1,6);dust(e.x,e.y,-1,6)}}} /* 슬라임 착지 */
 if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max(shake,.08)}e.x=Math.max(20,Math.min(RW-20,e.x))} /* 벽에 부딪히면 살짝 튕김 */
-  if(!d.boss&&p.roll>0&&e.stun<=0&&e.tc<=0&&overlap(box(e),pbox(p)))perfectDodge(); /* 맞았을 공격을 회피로 흘림 */
+  if(!d.boss&&p.roll>0&&e.st==='act'&&overlap(box(e),pbox(p)))perfectDodge(); /* 반격은 적의 공격(공격 중인 몸통, 포자, 충격파)에만 */
   if(d.boss){ /* 보스 몸 판정: 둥근 몸에 맞게 그림보다 좁고 낮게. 공격(돌진, 내려찍기) 중에만 피해, 평소엔 살짝 밀어내기만 */
    const hb={x:e.x-d.w*.33,y:e.y-d.h*.78,w:d.w*.66,h:d.h*.78};
    if(overlap(hb,pbox(p))){
@@ -519,7 +524,7 @@ if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max
  shots=shots.filter(o=>o.l>0);
 }
 function updBoss(e,dt,dx,dist){
- const p=G.p;if(e.st!=='act')e.vx*=Math.pow(.02,dt); /* 돌진·점프 중에는 속도 유지 (예전엔 감속돼서 돌진이 중간에 멈춤) */
+ const p=G.p;if(e.st!=='act')e.vx*=Math.pow(.02,dt);e.brk=(e.brk||0)-dt; /* 돌진·점프 중에는 속도 유지 (예전엔 감속돼서 돌진이 중간에 멈춤) */
  if(!e.st){ /* 천천히 다가가다가 쿨이 끝나면 패턴 선택 */
   e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*e.d.speed*dt+e.vx*dt;
   if(e.acd<=0&&e.vy===0){e.pat=dist>520?pick(['charge','spit','slam']):pick(['slam','slam','spit','charge']);e.st='wind';e.stT=BATK[e.pat].wind;e.tx=p.x}
@@ -575,7 +580,8 @@ function update(dt){
   return}
  if(hit('KeyZ'))G.p.buf=.2; /* 공격 입력 버퍼 (히트스톱 중에도 기억) */
  flash=Math.max(0,flash-dt);
- if(hs>0){hs-=dt;shake=Math.max(0,shake-dt*.5);return} /* 히트스톱: 맞는 순간 아주 잠깐 멈춤 */
+ if(hs>0){hs-=dt;shake=Math.max(0,shake-dt*.5);G.pend=Object.assign(G.pend||{},P);return} /* 히트스톱: 맞는 순간 아주 잠깐 멈춤. 그 사이 누른 키(회피·점프·스킬)는 기억했다가 끝나면 처리 */
+ if(G.pend){Object.assign(P,G.pend);G.pend=null}
  updPlayer(dt);updEnemies(dt);
  for(const w of waves){w.t+=dt;w.x+=w.f*WAVE_V*dt;
   const sc=w.sc||1;strike({x:w.x-50*sc,y:w.y-90*sc,w:100*sc,h:180*sc},G.stats.dmg*(w.dm||4),w.small?300:950,w.set,{up:w.small?0:-320,hs:w.small?.03:.06,sh:w.small?.06:.18,nosg:1,noBonus:w.small,fromX:w.x-w.f*100});
