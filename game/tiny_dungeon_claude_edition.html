@@ -255,6 +255,12 @@ function drawSpr(p){
  const ga=(p.inv>0&&((t*20)|0)%2)?.4:1;
 if(p.dash>0){g.rotate(-.12);for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  g.globalAlpha=ga;g.drawImage(IMG,sx,sy,FW,FH,-dw/2,-SB*SS*k,dw,dh);
+ /* 주먹·발 잔상: 실제 공격 판정 끝까지 뻗는 잔상으로 사거리를 보여줌 */
+ if(p.atk>0&&G.stats){const m=MOVES[p.last],el=p.atkD-p.atk,a0=m.a-.03,a1=m.b+.07;
+  if(el>=a0&&el<=a1){const q=(el-a0)/(a1-a0),reach=16+G.stats.reach+m.ext,yy=m.kick?-84:(p.last===0?-122:-114),x0=30,x1=x0+(reach-x0)*Math.min(1,q*2.2),al=(1-Math.max(0,q-.45)/.55);
+   g.globalAlpha=.55*al;g.fillStyle=m.kick?'#ffe9a8':'#ffffff';g.beginPath();g.moveTo(x0,yy-3);g.lineTo(x1,yy-(m.kick?11:9));g.lineTo(x1,yy+(m.kick?11:9));g.lineTo(x0,yy+3);g.fill(); /* 뻗는 줄기 */
+   for(let k=1;k<=3;k++){g.globalAlpha=.16*k*al;g.beginPath();g.arc(x0+(x1-x0)*k/3,yy,(m.kick?9:7)+k*2,0,7);g.fill()} /* 잔상 */
+   g.globalAlpha=.9*al;g.strokeStyle=m.kick?'#ffd36a':'#cfe8ff';g.lineWidth=3;g.beginPath();g.arc(x1,yy,m.kick?14:12,-1.2,1.2);g.stroke();g.globalAlpha=1}}
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
 const kk=p.dk>0?-1:p.dash>0?.3+.4*(1-p.dash/DASH_T):p.atk>0&&MOVES[p.last].kick?1-p.atk/p.atkD:-1,sk=p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
