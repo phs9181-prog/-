@@ -80,7 +80,7 @@ const WAVE_V=1050,WAVE_L=.95;   /* 필살기 참격파: 속도, 지속 시간 */
 const DASH_T=.36,DASH_V=760,FK_UP=-520; /* 날아차기: 길이, 앞으로 나가는 속도, 도약 속도 */
 const GRAV_UP=2300,GRAV_DN=3100,JUMP_V=-890,JUMP_CUT=.45; /* 점프: 빨리 오르고 더 빨리 떨어짐, 버튼을 일찍 떼면 낮게 */
 const RW=2600; /* 방 가로 길이 (화면 960의 약 2.7배, 카메라가 따라감) */
-const ROLL_T=.34,ROLL_V=640,ROLL_INV=.3,ROLL_CD=.5; /* 구르기: 길이, 속도, 무적 시간, 재사용 대기 */
+const ROLL_T=.34,ROLL_V=640,ROLL_INV=.36,ROLL_CD=.5; /* 회피: 길이, 속도, 무적 시간(회피 내내 + 조금), 재사용 대기 */
 const ACC_G=4200,ACC_A=2600,FRIC=5200; /* 가속/감속 (px/s²): 거의 즉시 최고 속도, 멈출 때도 짧게 미끄러짐 */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const K={},P={};
@@ -430,10 +430,11 @@ function updPlayer(dt){
  }
  /* 구르기: 공격 중에도 끊고 굴러서 피함. 앞쪽 대부분 무적 */
 if(hit('KeyC','ShiftLeft','ShiftRight')&&p.rcd<=0&&p.roll<=0&&p.dash<=0&&!(p.spT>0)&&!(p.hurtT>.15)){
-  p.roll=ROLL_T;p.rcd=ROLL_T+ROLL_CD;p.atk=0;p.buf=0;p.pd=0;p.dk=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,ROLL_INV);dust(p.x,p.y,-p.f,6);
+  p.roll=ROLL_T;p.rExt=0;p.rcd=ROLL_T+ROLL_CD;p.atk=0;p.buf=0;p.pd=0;p.dk=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,ROLL_INV);dust(p.x,p.y,-p.f,6);
  }
  if(p.roll>0){const pr=p.roll;p.roll-=dt;if(G.c.dodge==='cart'&&pr>ROLL_T*.5&&p.roll<=ROLL_T*.5&&p.gr)dust(p.x+p.f*20,p.y,p.f,4); /* 옆돌기: 손 짚는 순간 먼지 */
- p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5}}}
+ if(p.roll<=0&&(p.rExt||0)<.5&&touchingEnemy(p)){p.roll=.001;p.rExt=(p.rExt||0)+dt;p.inv=Math.max(p.inv,.15)} /* 몬스터와 겹친 채 끝나면 빠져나갈 때까지 더 굴러감 (최대 0.5초) */
+ p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25||p.rExt>0?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5}}}
 if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){p.roll=0;p.dk=0;const chained=p.freeFK>0;if(!chained)p.fkCount=new Map();p.freeFK=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p);
   if(chained&&p.dSet)for(const[e,c]of p.fkCount)if(c>=2)p.dSet.add(e)} /* 하피의 신발: 같은 적은 연쇄 중 최대 2번 */
  /* 콤보: 이전 공격의 캔슬 시점(c)이 지나면 버퍼에 있던 다음 공격으로 바로 이어감 */
