@@ -632,6 +632,7 @@ function update(dt){
  updPlayer(dt);updEnemies(dt);
  for(const w of waves){w.t+=dt;w.x+=w.f*WAVE_V*dt;
   const sc=w.sc||1;strike({x:w.x-50*sc,y:w.y-90*sc,w:100*sc,h:180*sc},G.stats.dmg*(w.dm||4),w.small?300:950,w.set,{up:w.small?0:-320,hs:w.small?.03:.06,sh:w.small?.06:.18,nosg:1,noBonus:w.small,fromX:w.x-w.f*100});
+  if(!w.small)for(const o of shots)if(o.l>0&&!o.ref&&Math.abs(o.x-w.x)<60*sc+20&&Math.abs((o.gw?FL-40:o.y)-w.y)<90*sc+20){o.l=0;for(let i=0;i<6;i++)fx.push({x:o.x,y:o.gw?FL-30:o.y,vx:rnd(-220,220),vy:rnd(-220,120),l:rnd(.15,.3),c:'#9fe0ff',s:4,g:0})} /* 참격파에 닿은 적 투사체는 사라짐 */
   if(G.stats.ember&&!w.small&&Math.abs(w.x-w.ex)>=70){w.ex=w.x;fires.push({x:w.x,y:w.gy,l:2.4})} /* 남는 기운: 불꽃 바닥 */
   if(Math.random()<.7*sc)fx.push({x:w.x-w.f*30,y:w.y+rnd(-70,70),vx:-w.f*rnd(100,300),vy:rnd(-40,40),l:rnd(.15,.3),c:'#9fe0ff',s:5,g:0})}
  waves=waves.filter(w=>w.t<(w.L||WAVE_L)&&w.x>-200&&w.x<RW+200);

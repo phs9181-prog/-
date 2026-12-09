@@ -93,3 +93,4 @@ _마지막 갱신: 2026-12-08 (Claude)_
 - 게임 아티팩트: https://claude.ai/artifact/GAmhRMSdRm3v6Wg6d48FBY
 - 코드 검토 보고서: https://claude.ai/artifact/Yc2i44g8x1XcwqZmYj85GX
 - 2026-12-09: 날아차기 중(하피의 신발 반동 포함)에는 완전 무적
+- 2026-12-09: 필살기 참격파에 닿은 적 투사체(포자, 보스 포자·바닥 충격파)는 사라짐
