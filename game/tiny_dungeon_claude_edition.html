@@ -106,17 +106,27 @@ layoutPad();setTimeout(layoutPad,300);
 /* 일시정지 화면: 유물 카드를 마우스/터치로 끌어 다른 칸에 놓으면 자리가 바뀜 */
 const slotAt=(x,y)=>{if(!G)return -1;for(let i=0;i<G.relics.length;i++){const q=rgRect(i);if(x>=q.x&&x<=q.x+RG.w&&y>=q.y&&y<=q.y+RG.h)return i}return -1};
 const cvPos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
-cv.addEventListener('pointermove',e=>{if(!G||!G.drag)return;const[x,y]=cvPos(e),d=G.drag;if(Math.hypot(x-d.x,y-d.y)>6)d.moved=1;d.x=x;d.y=y});
-const dropRelic=e=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;if(!G.paused)return;const[x,y]=cvPos(e),j=slotAt(x,y);
- if(d.moved&&j>=0&&j!==d.i){[G.relics[d.i],G.relics[j]]=[G.relics[j],G.relics[d.i]];recalc()}};
+/* 화면 오른쪽 위 유물 칸: 언제든 끌어서 자리 바꾸기, 마우스를 올리거나 터치하면 설명 */
+const HS=i=>({x:W-220+(i%5)*40,y:14+((i/5)|0)*40,w:36,h:36});
+const hudSlotAt=(x,y)=>{if(!G||S!=='play')return -1;for(let i=0,n=slotsOf();i<n;i++){const q=HS(i);if(x>=q.x-2&&x<=q.x+q.w+2&&y>=q.y-2&&y<=q.y+q.h+2)return i}return -1};
+cv.addEventListener('pointermove',e=>{if(!G)return;const[x,y]=cvPos(e);
+ if(e.pointerType==='mouse'&&!G.drag){const i=hudSlotAt(x,y);G.hov=i>=0&&G.relics[i]?i:-1;cv.style.cursor=G.hov>=0?'grab':''}
+ if(!G.drag)return;const d=G.drag;if(Math.hypot(x-d.sx,y-d.sy)>6)d.moved=1;d.x=x;d.y=y});
+cv.addEventListener('pointerleave',()=>{if(G)G.hov=-1});
+const dropRelic=e=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;const[x,y]=cvPos(e),j=d.hud?hudSlotAt(x,y):slotAt(x,y);
+ if(!d.moved){if(d.hud)G.tip={i:d.i,until:t+3};return} /* 끌지 않고 누르기만 하면 설명 보이기 (휴대폰) */
+ if(j<0||j===d.i)return;
+ if(j<G.relics.length)[G.relics[d.i],G.relics[j]]=[G.relics[j],G.relics[d.i]];else G.relics.push(G.relics.splice(d.i,1)[0]); /* 빈 칸에 놓으면 맨 뒤로 */
+ G.tip=null;recalc()};
 cv.addEventListener('pointerup',dropRelic);cv.addEventListener('pointercancel',()=>{if(G)G.drag=null});
 cv.style.touchAction='none';
 cv.addEventListener('pointerdown',e=>{
  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(S==='title'){P[x<W/2?'Digit1':'Digit2']=1;return}
  if(S==='dead'){P[y>360?'Escape':'Enter']=1;return}
+ if(G&&S==='play'&&!G.ui){const i=hudSlotAt(x,y);if(i>=0){if(G.relics[i]){G.drag={hud:1,i,x,y,sx:x,sy:y,moved:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}else G.tip=null;return}G.tip=null}
  if(G&&G.paused&&S==='play'&&!G.ui){
-  const i=slotAt(x,y);if(i>=0){G.drag={i,ox:x-rgRect(i).x,oy:y-rgRect(i).y,x,y,moved:0};G.swapSel=-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}return} /* 유물 카드를 잡아서 끌기 */
+  const i=slotAt(x,y);if(i>=0){G.drag={i,ox:x-rgRect(i).x,oy:y-rgRect(i).y,x,y,sx:x,sy:y,moved:0};G.swapSel=-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}return} /* 유물 카드를 잡아서 끌기 */
   if(y>440)P.KeyP=1;return}
  if(G&&G.ui){
   if(G.ui.mode==='replace'){
@@ -725,8 +735,15 @@ function hud(){
   T('V  '+G.c.sp.name+(full?'  준비!':''),20,152,14,full?'#9fe0ff':'#b9b0e0')}
  for(let i=0,n=slotsOf();i<n;i++){
   const x=W-220+(i%5)*40,y=14+((i/5)|0)*40;R(x,y,36,36,'#2a2147');R(x+2,y+2,32,32,'#171127');
-  if(G.relics[i])T(G.relics[i].ic,x+18,y+26,20,'#fff','center');
+  const dh=G.drag&&G.drag.hud&&G.drag.moved;if(G.relics[i]){if(dh&&G.drag.i===i)g.globalAlpha=.3;T(G.relics[i].ic,x+18,y+26,20,'#fff','center');g.globalAlpha=1;if(G.rx&&G.rx[i])T('×'+(1+G.rx[i]),x+34,y+35,10,'#9fe0ff','right')}
+  if(dh&&hudSlotAt(G.drag.x,G.drag.y)===i&&G.drag.i!==i){g.strokeStyle='#7ef0b0';g.lineWidth=3;g.strokeRect(x,y,36,36)}
+  if(G.hov===i||(G.tip&&G.tip.i===i&&t<G.tip.until)){g.strokeStyle='#ffd36a';g.lineWidth=2;g.strokeRect(x,y,36,36)}
  }
+ {const ti=G.hov>=0?G.hov:(G.tip&&t<G.tip.until?G.tip.i:-1),r=ti>=0&&!(G.drag&&G.drag.moved)?G.relics[ti]:null; /* 유물 설명 말풍선 */
+  if(r){const ls=wrap(r.desc,236,13).slice(0,4),bh=44+ls.length*17,bx=W-276,by=100;
+   g.globalAlpha=.95;R(bx,by,262,bh,'#3a2f5e');R(bx+2,by+2,258,bh-4,'#171127');g.globalAlpha=1;
+   T(r.ic+' '+r.name,bx+12,by+26,15,'#ffd36a');ls.forEach((l,j)=>T(l,bx+12,by+48+j*17,13,'#d8d0f0'))}}
+ if(G.drag&&G.drag.hud&&G.drag.moved){const r=G.relics[G.drag.i];if(r){g.globalAlpha=.9;R(G.drag.x-20,G.drag.y-20,40,40,'#5b4a94');T(r.ic,G.drag.x,G.drag.y+8,22,'#fff','center');g.globalAlpha=1}} /* 끌고 있는 유물 */
  if(G.msgT>0){g.globalAlpha=Math.min(1,G.msgT);T(G.msg,W/2,130,40,'#fff','center');g.globalAlpha=1}
 if(G.cleared&&G.clearT<=0&&!G.ui)T('오른쪽 문으로 이동하세요  →',W/2,170,18,'#ffd36a','center');
  /* 방 진행 막대: 내 위치와 남은 적 */
@@ -734,7 +751,7 @@ if(G.cleared&&G.clearT<=0&&!G.ui)T('오른쪽 문으로 이동하세요  →',W/
  if(p.hits>=2){g.globalAlpha=Math.min(1,p.hitT*2);T(p.hits+' HIT',W-24,126,28,p.hits>=10?'#9fe0ff':'#ffd36a','right');g.globalAlpha=1} /* 연타 수 */
  if(p.cnt)T('반격 준비 ×3',20,176,14,'#ff6a8a');
  if(G.paused){shade(.8);T('일시정지',W/2,92,32,'#fff','center');
-  T(G.relics.length?'유물 카드를 끌어서 다른 칸에 놓으면 자리가 바뀝니다 (깨진 거울은 오른쪽 옆 칸을 복사)':'아직 유물이 없습니다',W/2,130,15,'#b9b0e0','center');
+  T(G.relics.length?'유물 카드를 끌어서 다른 칸에 놓으면 자리가 바뀝니다 (게임 중에도 오른쪽 위 유물 칸을 끌어서 바꿀 수 있음)':'아직 유물이 없습니다',W/2,130,15,'#b9b0e0','center');
   const dg=G.drag&&G.drag.moved?G.drag:null,tj=dg?slotAt(dg.x,dg.y):-1;
   G.relics.forEach((r,i)=>{const q=rgRect(i);if(dg&&dg.i===i){g.globalAlpha=.3}miniCard(q.x,q.y,RG.w,RG.h,r.ic,r.name,r.desc,slotLabel(i));g.globalAlpha=1;
    if(tj===i&&tj!==dg.i){g.strokeStyle='#7ef0b0';g.lineWidth=4;g.strokeRect(q.x,q.y,RG.w,RG.h)}
