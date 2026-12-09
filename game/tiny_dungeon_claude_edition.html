@@ -393,7 +393,7 @@ function strike(r,dmg,kb,set,m){
 const bossHB=e=>({x:e.x-e.d.w*.33,y:e.y-e.d.h*.78,w:e.d.w*.66,h:e.d.h*.78});
 const touchingEnemy=p=>G.en.some(e=>!e.dead&&overlap(e.d.boss?bossHB(e):box(e),pbox(p)));
 function hurt(n,fromX){
-const p=G.p;if(p.spT>0||p.spinT>0)return; /* 필살기 모션 중에는 무조건 무적 */
+const p=G.p;if(p.spT>0||p.spinT>0||p.dash>0||p.recoilT>0)return; /* 필살기 모션, 날아차기(반동 포함) 중에는 무조건 무적 */
 p.hp-=n;p.inv=1.1;p.hurtT=.3;p.vy=-260;hs=.08;p.x+=Math.sign(p.x-fromX||1)*28;p.atk=0;p.dash=0;p.dk=0;p.spinT=0;p.hits=0;p.focusDone=0;
  shake=.25;spark(p.x,p.y-30,'#ff5577',10);emit('hurt');
  if(p.hp<=0){p.hp=0;S='dead';p.deadAt=t}
