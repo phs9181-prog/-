@@ -151,7 +151,7 @@ const RELICS=[
  /* ---- 2026-12-09 사용자 확정 목록으로 추가한 유물 (need: 그 캐릭터에게만 나옴) ---- */
  {id:'iron',ic:'🩹',name:'철권 붕대',tag:'fist',desc:'발차기 대신 잽·크로스 4연타, 게이지 1.5배',mod:s=>{s.iron=1;s.sgMul*=1.5}},
  {id:'counter',ic:'🎯',name:'반격 자세',desc:'적 공격을 아슬아슬하게 회피하면 다음 한 방 3배',mod:s=>{s.counter=1}},
- {id:'chain',ic:'🔗',name:'연쇄 날아차기',desc:'날아차기 적중 시 쿨타임 없이 한 번 더',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
+ {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 쿨타임 없이 한 번 더',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
  {id:'echo',ic:'🔔',name:'메아리 주먹',tag:'fist',desc:'크로스 적중 시 작은 참격파가 날아감',mod:s=>{s.echo=1}},
  {id:'heavy',ic:'🥾',name:'무거운 신발',desc:'공중 내려찍기 피해 2배 + 착지 충격파',mod:s=>{s.heavy=1}},
  {id:'grit',ic:'🔥',name:'투지',desc:'HP 1일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
@@ -417,7 +417,7 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   /* 날아차기: 위로 짧게 도약하며 앞으로 날아가 참. 착지하거나 시간이 끝나면 종료 */
   p.dash-=dt;p.vx=p.f*DASH_V;
   if(p.gr&&p.dash<DASH_T-.1)p.dash=0;
-  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain&&p.chainOK){p.chainOK=0;p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')} /* 연쇄 날아차기 */
+  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain&&p.chainOK){p.chainOK=0;p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')} /* 하피의 신발 (날아차기 연쇄) */
   if(p.dash<=0)p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
  }else if(p.dk>0){ /* 내려찍기: 앞으로 비스듬히 빠르게 떨어짐, 맞히면 튕겨 오름 */
   p.vx=p.f*320;p.vy=950;
