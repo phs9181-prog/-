@@ -155,17 +155,17 @@ run(p){p.dash=DASH_T;p.fkExt=0;p.inv=.22;p.dSet=new Set();p.atk=0;p.vy=Math.min(
    run(p){G.ring={x:p.x,y:p.y-30,t:0};G.en.forEach(e=>{if(Math.abs(e.x-p.x)<260&&Math.abs(e.y-p.y)<200)dmgE(e,G.stats.dmg*2,520,p.x,true)});p.inv=.5;shake=.2}}}
 ];
 const RELICS=[
- {id:'glove',ic:'🥊',name:'Spiked Glove',tag:'fist',desc:'공격력 +1',mod:s=>{s.dmg+=1}},
+ {id:'glove',ic:'🥊',name:'Spiked Glove',tag:'fist',desc:'공격력 +10',mod:s=>{s.dmg+=1}},
  {id:'boots',ic:'👟',name:'Swift Boots',desc:'이동 속도 +15%',mod:s=>{s.speed*=1.15}},
- {id:'heart',ic:'💗',name:'Tiny Heart',desc:'최대 HP +2',mod:s=>{s.maxHp+=2}},
+ {id:'heart',ic:'💗',name:'Tiny Heart',desc:'최대 HP +20',mod:s=>{s.maxHp+=2}},
  {id:'wrap',ic:'🧣',name:'Long Wraps',tag:'fist',desc:'공격 사거리 +25%',mod:s=>{s.reach*=1.25}},
  {id:'ice',ic:'🧊',name:'Ice Pack',desc:'스킬 쿨다운 -35%',mod:s=>{s.cdMul*=.65}},
- {id:'glass',ic:'🔮',name:'Glass Core',desc:'공격력 +2, 최대 HP -2',mod:s=>{s.dmg+=2;s.maxHp=Math.max(1,s.maxHp-2)}},
- {id:'leech',ic:'🦇',name:'Leech Charm',desc:'적 5마리 처치마다 HP 1 회복',
+ {id:'glass',ic:'🔮',name:'Glass Core',desc:'공격력 +20, 최대 HP -20',mod:s=>{s.dmg+=2;s.maxHp=Math.max(1,s.maxHp-2)}},
+ {id:'leech',ic:'🦇',name:'Leech Charm',desc:'적 5마리 처치마다 HP 10 회복',
   on:{kill:p=>{p.kc=(p.kc||0)+1;if(p.kc%5===0)p.hp=Math.min(G.stats.maxHp,p.hp+1)}}},
- {id:'spark',ic:'⚡',name:'Static Knuckles',tag:'fist',desc:'타격 시 근처 적에게 1 피해 전이',
+ {id:'spark',ic:'⚡',name:'Static Knuckles',tag:'fist',desc:'타격 시 근처 적에게 10 피해 전이',
   on:{hit:(p,e)=>{let b=null,bd=130;for(const o of G.en){if(o===e||o.dead)continue;const d=Math.abs(o.x-e.x);if(d<bd){bd=d;b=o}}if(b)dmgE(b,1,120,e.x,true)}}},
- {id:'thorn',ic:'🌵',name:'Thorn Armor',desc:'피격 시 주변 적에게 1 피해',
+ {id:'thorn',ic:'🌵',name:'Thorn Armor',desc:'피격 시 주변 적에게 10 피해',
   on:{hurt:p=>{G.en.forEach(e=>{if(!e.dead&&Math.abs(e.x-p.x)<150)dmgE(e,1,200,p.x,true)})}}},
  /* ---- 2026-12-09 사용자 확정 목록으로 추가한 유물 (need: 그 캐릭터에게만 나옴) ---- */
  {id:'iron',ic:'🩹',name:'철권 붕대',tag:'fist',desc:'발차기 대신 잽·크로스 4연타, 게이지 1.5배',mod:s=>{s.iron=1;s.sgMul*=1.5}},
@@ -173,7 +173,7 @@ const RELICS=[
  {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 쿨타임 없이 바로 다시 사용. 같은 적을 2번(깨진 거울과 함께면 3번) 맞히면 그 적에게만 쿨타임',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain+=1}},
  {id:'echo',ic:'🔔',name:'메아리 주먹',tag:'fist',desc:'크로스 적중 시 작은 참격파가 날아감',mod:s=>{s.echo=1}},
  {id:'heavy',ic:'🥾',name:'무거운 신발',desc:'공중 내려찍기 피해 2배 + 착지 충격파',mod:s=>{s.heavy=1}},
- {id:'grit',ic:'🔥',name:'투지',desc:'HP 1일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
+ {id:'grit',ic:'🔥',name:'투지',desc:'HP 10(최저)일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
  {id:'focus',ic:'🌀',name:'연타 집중',desc:'끊기지 않고 10연타 달성 시 필살기 게이지 가득',need:c=>!!c.sp,mod:s=>{s.focus=1}},
  {id:'rebound',ic:'🤸',name:'회피 반동',desc:'회피 직후 0.5초 동안 첫 공격 2배',mod:s=>{s.rebound=1}},
  {id:'exec',ic:'💀',name:'처형',desc:'HP 25% 이하인 적은 발차기 한 방에 쓰러짐',mod:s=>{s.exec=1}},
@@ -373,6 +373,7 @@ function impact(x,y,dir,big){
 function dust(x,y,dir,n){for(let i=0;i<n;i++)fx.push({x:x+rnd(-14,14),y:y-4,vx:dir*rnd(60,260),vy:rnd(-120,-20),l:rnd(.18,.35),c:'#8a7fb8',s:5,g:.3})}
 function dmgE(e,dmg,kb,from,chain){
  if(e.dead)return;
+ {const v=fmtN(Math.min(dmg,Math.max(e.hp,0)||dmg)),big=v>=40;popDmg(e.x,e.y-(e.d.boss?e.d.h*.85:e.d.fly?60:e.d.h)-8,v,chain?'#cfc6e8':big?'#ffb35a':'#fff6d8',chain?15:big?28:22)}
  const m=arguments[5]||{},dir=Math.sign(e.x-from||1);
  if(e.d.boss){e.hp-=dmg;e.fl=.08;if(!e.st)e.vx=dir*kb*.12;
   if(e.st==='wind'&&G.stats.gloveBreak&&!chain&&!(e.brk>0)){e.st=null;e.acd=1.4;e.brk=4;shake=Math.max(shake,.2)}} /* 보스: 끊기지 않고 거의 안 밀림. 권투 글러브는 준비 동작만, 4초에 한 번 끊음 */
@@ -392,6 +393,8 @@ function dmgE(e,dmg,kb,from,chain){
 function dropGold(e){const n=Math.max(1,Math.round((GOLD[e.k]||1)*rnd(.8,1.3)));
  for(let i=0;i<n;i++)coins.push({x:e.x+rnd(-20,20),y:e.y-e.d.h*.5,vx:rnd(-220,220),vy:rnd(-520,-260),t:0})}
 function popText(x,y,s,c){fx.push({x,y,vx:0,vy:-60,l:.7,txt:s,c:c||'#ffd36a',g:0})}
+const HPX=10,fmtN=v=>Math.round(v*HPX); /* 체력·피해는 화면에 10배로 보여줌 (내부 수치와 밸런스는 그대로) */
+function popDmg(x,y,v,c,sz){if(v<=0)return;fx.push({x:x+rnd(-12,12),y,vx:rnd(-40,40),vy:-230,l:.75,txt:''+v,c,sz,g:.9,dmg:1})} /* 피해 숫자: 튀어 올랐다 떨어짐 */
 /* 플레이어 공격 배율: 투지(HP 1), 승부욕(방 처음 적 수) */
 function pMul(){const s=G.stats,p=G.p;return (s.grit&&p.hp===1?2:1)*(s.rival?1+.06*(G.rivalN||0):1)}
 function strike(r,dmg,kb,set,m){
@@ -411,7 +414,7 @@ const bossHB=e=>({x:e.x-e.d.w*.33,y:e.y-e.d.h*.78,w:e.d.w*.66,h:e.d.h*.78});
 const touchingEnemy=p=>G.en.some(e=>!e.dead&&overlap(e.d.boss?bossHB(e):box(e),pbox(p)));
 function hurt(n,fromX){
 const p=G.p;if(p.spT>0||p.spinT>0||p.dash>0||p.recoilT>0)return; /* 필살기 모션, 날아차기(반동 포함) 중에는 무조건 무적 */
-p.hp-=n;p.inv=1.1;p.hurtT=.3;p.vy=-260;hs=.08;p.x+=Math.sign(p.x-fromX||1)*28;p.atk=0;p.dash=0;p.dk=0;p.spinT=0;p.hits=0;p.focusDone=0;
+if(n>0)fx.push({x:p.x+rnd(-8,8),y:p.y-150,vx:rnd(-30,30),vy:-230,l:.9,txt:'-'+fmtN(n),c:'#ff4a6a',sz:28,g:.9,dmg:1}); /* 받은 피해 */p.hp-=n;p.inv=1.1;p.hurtT=.3;p.vy=-260;hs=.08;p.x+=Math.sign(p.x-fromX||1)*28;p.atk=0;p.dash=0;p.dk=0;p.spinT=0;p.hits=0;p.focusDone=0;
  shake=.25;spark(p.x,p.y-30,'#ff5577',10);emit('hurt');
  if(p.hp<=0){p.hp=0;S='dead';p.deadAt=t}
 }
@@ -927,7 +930,7 @@ const DX=RW-132;
   if(o.bd){g.save();g.translate(o.x,o.y);g.rotate(t*6);g.fillStyle='#6e665b';g.beginPath();g.moveTo(-30,-8);g.lineTo(-14,-30);g.lineTo(18,-28);g.lineTo(32,-4);g.lineTo(16,26);g.lineTo(-20,24);g.fill();R(-12,-20,14,7,'#9a9184');g.restore();continue}
   if(o.big){g.fillStyle='#4fbf74';g.beginPath();g.arc(o.x,o.y,18,0,7);g.fill();g.fillStyle='#bff5cf';g.beginPath();g.arc(o.x-5,o.y-6,6,0,7);g.fill();continue}
   g.fillStyle=o.ref?'#9fe0ff':'#8cd17a';g.beginPath();g.arc(o.x,o.y,11,0,7);g.fill();g.fillStyle='#c8a6ff';g.beginPath();g.arc(o.x-3,o.y-3,5,0,7);g.fill()} /* 포자 (임시 그림) */
-  for(const f of fx){g.globalAlpha=Math.min(1,f.l*(f.ring?6:3));if(f.txt){T(f.txt,f.x,f.y,20,f.c,'center')}else if(f.ring){const q=1-f.l/f.L;g.strokeStyle=f.c;g.lineWidth=5*(1-q)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.3+q),0,7);g.stroke()}else{const z=f.s||4;R(f.x-z/2,f.y-z/2,z,z,f.c)}}
+  for(const f of fx){g.globalAlpha=Math.min(1,f.l*(f.ring?6:3));if(f.txt){if(f.dmg){g.lineWidth=4;g.strokeStyle='rgba(20,12,24,.85)';g.font='bold '+(f.sz||22)+'px '+FONT;g.textAlign='center';g.strokeText(f.txt,f.x,f.y);g.textAlign='left'}T(f.txt,f.x,f.y,f.dmg?(f.sz||22):20,f.c,'center')}else if(f.ring){const q=1-f.l/f.L;g.strokeStyle=f.c;g.lineWidth=5*(1-q)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.3+q),0,7);g.stroke()}else{const z=f.s||4;R(f.x-z/2,f.y-z/2,z,z,f.c)}}
  g.globalAlpha=1;
  for(const q of fires){g.globalAlpha=Math.min(1,q.l*2)*.8;R(q.x-36,q.y-8,72,8,'#ff6a3a');R(q.x-26,q.y-16-Math.sin(t*20+q.x)*4,52,8,'#ffb35a')}g.globalAlpha=1; /* 불꽃 바닥 (임시 그림) */
  for(const w of waves){const a=Math.min(1,((w.L||WAVE_L)-w.t)*4),sc=w.sc||1;g.save();g.translate(w.x,w.y);g.scale(w.f*sc,sc);g.globalCompositeOperation='lighter';
@@ -941,7 +944,8 @@ const DX=RW-132;
 }
 function hud(){
  const p=G.p,s=G.stats,ab=G.c.ab,r=p.cd>0?1-p.cd/(ab.cd*s.cdMul):1;
- T('♥'.repeat(Math.max(0,p.hp))+'♡'.repeat(Math.max(0,s.maxHp-p.hp)),20,40,26,'#ff5577');
+ {const hr=Math.max(0,p.hp)/s.maxHp;R(20,22,220,20,'#2a2147');R(20,22,220*hr,20,hr<=.3?'#ff3355':'#ff5577');R(20,22,220*hr,5,'rgba(255,255,255,.25)');
+  T(fmtN(Math.max(0,p.hp))+' / '+fmtN(s.maxHp),130,38,15,'#fff','center')} /* 주인공 체력: 수치 + 체력바 */
  T('Room '+G.room+'  ·  처치 '+G.kills+'  ·  골드 '+G.gold,20,68,15,'#b9b0e0');
  if(G.boss&&!G.boss.dead){const b=G.boss;R(W/2-260,H-44,520,14,'#2a2147');R(W/2-260,H-44,520*Math.max(0,b.hp)/b.mhp,14,'#ff5577');T((b.d.mid?'중간 보스 · ':'')+b.d.name,W/2,H-52,16,'#fff','center')} /* 보스 체력바 */
  R(20,80,150,10,'#2a2147');R(20,80,150*r,10,r>=1?'#7ef0b0':'#6a5fa8');
@@ -998,7 +1002,7 @@ function drawUI(){
  if(u.mode==='offer'){
   T('유물을 하나 고르세요',W/2,110,30,'#fff','center');
   u.offers.forEach((r,i)=>card(120+i*250,150,220,232,r.ic,r.name,r.desc,i+1));
-  T('0 / Enter / 아래쪽 탭: 건너뛰고 HP 1 회복   ·   슬롯 '+G.relics.length+'/'+slotsOf(),W/2,420,15,'#b9b0e0','center');
+  T('0 / Enter / 아래쪽 탭: 건너뛰고 HP 10 회복   ·   슬롯 '+G.relics.length+'/'+slotsOf(),W/2,420,15,'#b9b0e0','center');
  }else{
   T('슬롯이 가득 찼습니다. 교체할 유물을 고르세요',W/2,110,26,'#fff','center');
   T('새 유물: '+u.pick.ic+' '+u.pick.name,W/2,140,17,'#ffd36a','center');wrap(u.pick.desc,820,13).slice(0,2).forEach((l,j)=>T(l,W/2,160+j*16,13,'#e8d9a0','center'));
@@ -1013,7 +1017,7 @@ function drawTitle(){
  CHARS.forEach((c,i)=>{
   const x=150+i*340;R(x,200,280,230,'#3a2f5e');R(x+3,203,274,224,'#1d1636');
   T(c.name,x+140,245,26,'#efeaff','center');T(c.desc,x+140,272,13,'#b9b0e0','center');
-  T('HP '+c.hp+'  ·  속도 '+c.speed+'  ·  유물 슬롯 '+(c.slots||9),x+140,310,15,'#efeaff','center');
+  T('HP '+fmtN(c.hp)+'  ·  속도 '+c.speed+'  ·  유물 슬롯 '+(c.slots||9),x+140,310,15,'#efeaff','center');
 T('X  '+c.ab.name,x+140,340,16,'#7ef0b0','center');T(c.ab.desc,x+140,360,12,'#b9b0e0','center');
   if(c.sp){T('V  '+c.sp.name,x+140,384,14,'#9fe0ff','center')}
   T('['+(i+1)+'] 선택 / 탭',x+140,412,17,'#ffd36a','center');
