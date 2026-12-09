@@ -492,8 +492,15 @@ function updEnemies(dt){
 if(!d.fly){const py=e.y,fall=e.vy;e.vy+=2200*dt;e.y+=e.vy*dt;const gy=ground(e,py,10,d.boss||e.st==='act'&&e.ty+70>e.y+20);if(gy!=null){e.y=gy;e.vy=0; /* 점프 공격은 목표가 아래면 발판을 지나침 */
    if(e.st==='act'&&e.k==='slime'&&e.stT<1.1){e.st='rec';e.stT=.45;e.vx=0;shake=Math.max(shake,.1);dust(e.x,e.y,1,6);dust(e.x,e.y,-1,6)}}} /* 슬라임 착지 */
 if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max(shake,.08)}e.x=Math.max(20,Math.min(RW-20,e.x))} /* 벽에 부딪히면 살짝 튕김 */
-  if(p.roll>0&&e.stun<=0&&e.tc<=0&&overlap(box(e),pbox(p)))perfectDodge(); /* 맞았을 공격을 회피로 흘림 */
-  if(e.stun<=0&&e.tc<=0&&p.inv<=0&&overlap(box(e),pbox(p))){e.tc=.8;hurt(d.boss&&e.st==='act'&&e.pat==='charge'?2:d.touch,e.x)}
+  if(!d.boss&&p.roll>0&&e.stun<=0&&e.tc<=0&&overlap(box(e),pbox(p)))perfectDodge(); /* 맞았을 공격을 회피로 흘림 */
+  if(d.boss){ /* 보스 몸 판정: 둥근 몸에 맞게 그림보다 좁고 낮게. 공격(돌진, 내려찍기) 중에만 피해, 평소엔 살짝 밀어내기만 */
+   const hb={x:e.x-d.w*.33,y:e.y-d.h*.78,w:d.w*.66,h:d.h*.78};
+   if(overlap(hb,pbox(p))){
+    if(e.st==='act'&&e.tc<=0&&p.inv<=0){e.tc=.8;hurt(e.pat==='charge'?2:1,e.x)}
+    else if(p.roll>0&&e.st==='act')perfectDodge();
+    else if(!(p.roll>0)&&!(p.dash>0)&&!(p.dk>0)){const side=Math.sign(p.x-e.x)||1,edge=e.x+side*(d.w*.33+28);p.x+=(edge-p.x)*Math.min(1,dt*10)}}
+  }
+  else if(e.stun<=0&&e.tc<=0&&p.inv<=0&&overlap(box(e),pbox(p))){e.tc=.8;hurt(d.touch,e.x)}
  }
  /* 버섯 포자: 포물선으로 날아가 닿거나 바닥에 떨어지면 터짐 */
  for(const o of shots){
@@ -512,7 +519,7 @@ if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max
  shots=shots.filter(o=>o.l>0);
 }
 function updBoss(e,dt,dx,dist){
- const p=G.p;e.vx*=Math.pow(.02,dt);
+ const p=G.p;if(e.st!=='act')e.vx*=Math.pow(.02,dt); /* 돌진·점프 중에는 속도 유지 (예전엔 감속돼서 돌진이 중간에 멈춤) */
  if(!e.st){ /* 천천히 다가가다가 쿨이 끝나면 패턴 선택 */
   e.dir=Math.sign(dx)||e.dir;e.x+=e.dir*e.d.speed*dt+e.vx*dt;
   if(e.acd<=0&&e.vy===0){e.pat=dist>520?pick(['charge','spit','slam']):pick(['slam','slam','spit','charge']);e.st='wind';e.stT=BATK[e.pat].wind;e.tx=p.x}
