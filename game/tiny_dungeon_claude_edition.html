@@ -169,7 +169,7 @@ const RELICS=[
  /* ---- 2026-12-09 사용자 확정 목록으로 추가한 유물 (need: 그 캐릭터에게만 나옴) ---- */
  {id:'iron',ic:'🩹',name:'철권 붕대',tag:'fist',desc:'발차기 대신 잽·크로스 4연타, 게이지 1.5배',mod:s=>{s.iron=1;s.sgMul*=1.5}},
  {id:'counter',ic:'🎯',name:'반격 자세',desc:'적 공격을 아슬아슬하게 회피하면 다음 한 방 3배',mod:s=>{s.counter=1}},
- {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 쿨타임 없이 바로 다시 사용. 같은 적을 2번 맞히면 그 적에게만 쿨타임',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
+ {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 쿨타임 없이 바로 다시 사용. 같은 적을 2번(깨진 거울과 함께면 3번) 맞히면 그 적에게만 쿨타임',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain+=1}},
  {id:'echo',ic:'🔔',name:'메아리 주먹',tag:'fist',desc:'크로스 적중 시 작은 참격파가 날아감',mod:s=>{s.echo=1}},
  {id:'heavy',ic:'🥾',name:'무거운 신발',desc:'공중 내려찍기 피해 2배 + 착지 충격파',mod:s=>{s.heavy=1}},
  {id:'grit',ic:'🔥',name:'투지',desc:'HP 1일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
@@ -177,11 +177,11 @@ const RELICS=[
  {id:'rebound',ic:'🤸',name:'회피 반동',desc:'회피 직후 0.5초 동안 첫 공격 2배',mod:s=>{s.rebound=1}},
  {id:'exec',ic:'💀',name:'처형',desc:'HP 25% 이하인 적은 발차기 한 방에 쓰러짐',mod:s=>{s.exec=1}},
  {id:'rival',ic:'⚔️',name:'승부욕',desc:'방에 적이 많을수록 공격력 증가 (처음 적 1마리당 +6%)',mod:s=>{s.rival=1}},
- {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 위아래로 두 개',need:c=>!!c.sp,mod:s=>{s.twin=1}},
+ {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 하나 더 (위아래로 두 개). 깨진 거울과 함께면 세 개',need:c=>!!c.sp,mod:s=>{s.waveN+=1}},
  {id:'spin',ic:'🌪️',name:'회오리 차기',desc:'필살기가 주변 전체 회전차기로 바뀌고 포자 등 투사체를 되받아침',need:c=>!!c.sp,mod:s=>{s.spin=1}},
- {id:'ember',ic:'✨',name:'남는 기운',desc:'참격파가 지나간 자리에 잠깐 불꽃 바닥',need:c=>!!c.sp,mod:s=>{s.ember=1}},
+ {id:'ember',ic:'✨',name:'남는 기운',desc:'참격파가 지나간 자리에 잠깐 불꽃 바닥. 참격파마다 따로 깔려서 피해가 겹침',need:c=>!!c.sp,mod:s=>{s.ember=1}},
  {id:'callus',ic:'✊',name:'전사의 굳은살',tag:'fist',desc:'주먹 유물(🥊🧣⚡🩹🔔✊🧤) 1개당 공격 속도 +10%',mod:s=>{s.callus=1}},
- {id:'mirror',ic:'🪞',name:'깨진 거울',desc:'오른쪽 옆 칸 유물의 수치·발동 효과를 한 번 더 (P에서 자리 바꾸기)',mirror:1},
+ {id:'mirror',ic:'🪞',name:'깨진 거울',desc:'오른쪽 옆 칸 유물의 효과를 한 번 더',mirror:1},
  {id:'boxglove',ic:'🧤',name:'권투 글러브',tag:'fist',desc:'공격 중인 몬스터를 때리면 움찔하며 공격이 끊김 (보스는 준비 동작만)',mod:s=>{s.gloveBreak=1}},
  {id:'medal',ic:'🏅',name:'저주받은 메달',desc:'유물 슬롯 -1 (넘치면 마지막 유물 버림), 다른 유물 수치 효과 1.5배',mod:s=>{s.medal=1}}
 ];
@@ -286,7 +286,7 @@ G={ci,c,relics:[],plats:[],room:0,kills:0,gold:0,en:[],cleared:false,clearT:0,ui
 function mirrorTargets(){const R=G.relics,x=R.map(()=>0);
  R.forEach((r,i)=>{if(!r.mirror)return;const j=i+1<R.length&&!R[i+1].mirror?i+1:(i>0&&!R[i-1].mirror?i-1:-1);if(j>=0)x[j]++});return x}
 function recalc(){
- const s={maxHp:G.c.hp,speed:G.c.speed,dmg:G.c.dmg,reach:G.c.reach||124,cdMul:1,sgMul:1,aspd:1};
+ const s={maxHp:G.c.hp,speed:G.c.speed,dmg:G.c.dmg,reach:G.c.reach||124,cdMul:1,sgMul:1,aspd:1,waveN:1,fkChain:0};
  const R=G.relics,medal=R.some(r=>r.id==='medal'),x=mirrorTargets();G.rx=x;
  R.forEach((r,i)=>{if(!r.mod)return;const b={...s};r.mod(s);const k=(1+x[i])*(medal&&r.id!=='medal'?1.5:1);
   for(const key in s)if(typeof b[key]==='number'&&s[key]!==b[key])s[key]=b[key]+(s[key]-b[key])*k});
@@ -425,7 +425,7 @@ function updPlayer(dt){
   if(was&&p.spT<=SP_T-SP_REL){
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
    else{const mk=y=>({x:p.x+p.f*70,y,gy:p.y,f:p.f,t:0,set:new Set(),dm:4,L:WAVE_L,sc:1,ex:p.x});
-    if(s.twin){waves.push(mk(p.y-118));waves.push(mk(p.y-40))}else waves.push(mk(p.y-74));p.vx=-p.f*180}
+    const n=Math.max(1,Math.round(s.waveN)),gap=n<=2?78:132/(n-1);for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격: 참격파 개수만큼 위아래로 나눔 */p.vx=-p.f*180}
    shake=.35;flash=.08;hs=.07;dust(p.x,p.y,-p.f,12)}
  }
  /* 구르기: 공격 중에도 끊고 굴러서 피함. 앞쪽 대부분 무적 */
@@ -467,7 +467,7 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   const before=new Set(p.dSet);
   if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain){ /* 하피의 신발: 맞히면 반동으로 뒤로 튕겨 나고 쿨타임이 바로 돌아옴 */
    const fresh=[...p.dSet].filter(e=>!before.has(e)),again=true;
-   for(const e of fresh){e.fkHits=(e.fkHits||0)+1;e.fkT=3;if(e.fkHits>=2){e.fkHits=0;e.fkLock=G.c.ab.cd*s.cdMul}} /* 같은 적을 2번 맞히면 그 적에게만 쿨타임 */
+   for(const e of fresh){e.fkHits=(e.fkHits||0)+1;e.fkT=3;if(e.fkHits>=1+Math.round(s.fkChain)){e.fkHits=0;e.fkLock=G.c.ab.cd*s.cdMul}} /* 같은 적을 2번 맞히면 그 적에게만 쿨타임 */
    p.dash=0;p.recoilT=.28;p.vx=-p.f*460;p.vy=-620;p.gr=false;p.aj=Math.max(p.aj,1);fx.push({x:p.x+p.f*50,y:p.y-80,ring:1,l:.2,L:.2,r:50,c:'#cfc6e8'});
    if(again){p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')}}
   if(p.dash<=0&&!(p.recoilT>0))p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
@@ -635,17 +635,17 @@ function update(dt){
  for(const w of waves){w.t+=dt;w.x+=w.f*WAVE_V*dt;
   const sc=w.sc||1;strike({x:w.x-50*sc,y:w.y-90*sc,w:100*sc,h:180*sc},G.stats.dmg*(w.dm||4),w.small?300:950,w.set,{up:w.small?0:-320,hs:w.small?.03:.06,sh:w.small?.06:.18,nosg:1,noBonus:w.small,fromX:w.x-w.f*100});
   if(!w.small)for(const o of shots)if(o.l>0&&!o.ref&&Math.abs(o.x-w.x)<60*sc+20&&Math.abs((o.gw?FL-40:o.y)-w.y)<90*sc+20){o.l=0;for(let i=0;i<6;i++)fx.push({x:o.x,y:o.gw?FL-30:o.y,vx:rnd(-220,220),vy:rnd(-220,120),l:rnd(.15,.3),c:'#9fe0ff',s:4,g:0})} /* 참격파에 닿은 적 투사체는 사라짐 */
-  if(G.stats.ember&&!w.small&&Math.abs(w.x-w.ex)>=70){w.ex=w.x;fires.push({x:w.x,y:w.gy,l:2.4})} /* 남는 기운: 불꽃 바닥 */
+  if(G.stats.ember&&!w.small&&Math.abs(w.x-w.ex)>=70){w.ex=w.x;fires.push({x:w.x,y:w.gy,l:2.4,src:w})} /* 남는 기운: 불꽃 바닥 */
   if(Math.random()<.7*sc)fx.push({x:w.x-w.f*30,y:w.y+rnd(-70,70),vx:-w.f*rnd(100,300),vy:rnd(-40,40),l:rnd(.15,.3),c:'#9fe0ff',s:5,g:0})}
  waves=waves.filter(w=>w.t<(w.L||WAVE_L)&&w.x>-200&&w.x<RW+200);
- for(const q of fires){q.l-=dt;for(const e of G.en)if(!e.dead&&overlap({x:q.x-38,y:q.y-34,w:76,h:34},box(e))&&!((e.fireT||0)>0)){e.fireT=.45;dmgE(e,G.stats.dmg,60,q.x,true)}
+ for(const q of fires){q.l-=dt;for(const e of G.en)if(!e.dead&&overlap({x:q.x-38,y:q.y-34,w:76,h:34},box(e))&&!(((e.fireM||(e.fireM=new Map())).get(q.src)||0)>t)){e.fireM.set(q.src,t+.45);dmgE(e,G.stats.dmg,60,q.x,true)}
   if(Math.random()<.4)fx.push({x:q.x+rnd(-30,30),y:q.y-4,vx:rnd(-20,20),vy:rnd(-140,-60),l:rnd(.2,.4),c:Math.random()<.5?'#ffb35a':'#ff6a3a',s:5,g:-.2})}
  fires=fires.filter(q=>q.l>0);
  {const p=G.p;for(const c of coins){c.t+=dt;const dx=p.x-c.x,dy=(p.y-60)-c.y,dd=Math.hypot(dx,dy);
   if(c.t>.35&&dd<140){c.x+=dx/dd*Math.min(dd,900*dt);c.y+=dy/dd*Math.min(dd,900*dt)} /* 가까우면 빨려 들어옴 */
   else{c.vy+=1600*dt;c.x+=c.vx*dt;c.y+=c.vy*dt;c.vx*=Math.pow(.3,dt);if(c.y>=FL-6){c.y=FL-6;c.vy*=-.35;c.vx*=.7}}
   if(dd<30&&c.t>.2){c.got=1;G.gold++}}
-  coins=coins.filter(c=>!c.got)}for(const e of G.en)e.fireT=(e.fireT||0)-dt;
+  coins=coins.filter(c=>!c.got)}
  G.en=G.en.filter(e=>!e.dead);
 for(const f of fx){if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*(f.g||1)*dt;f.vx*=Math.pow(.05,dt)}f.l-=dt}
  fx=fx.filter(f=>f.l>0);
