@@ -196,9 +196,9 @@ mush:{hp:4,speed:44,w:124,h:142,col:'#e0566a',touch:1,fly:false},
 const BOSS_EVERY=5;
 MON.boss={hp:70,speed:80,w:250,h:220,col:'#4fbf74',touch:1,fly:false,boss:1,name:'슬라임 왕'};
 const BATK={
- slam:{wind:.8},   /* 크게 웅크렸다가 높이 뛰어 내려찍음 → 착지하면 바닥 충격파 양쪽으로 (점프로 피함) */
- charge:{wind:.75},/* 몸을 뒤로 젖히며 빨갛게 → 방 끝까지 돌진 (회피나 2단 점프로 피함) */
- spit:{wind:.6}    /* 부풀었다가 슬라임 덩어리 5개를 부채꼴로 뱉음 */
+ slam:{wind:1.15},   /* 크게 웅크렸다가 높이 뛰어 내려찍음 → 착지하면 바닥 충격파 양쪽으로 (점프로 피함) */
+ charge:{wind:1.15},/* 몸을 뒤로 젖히며 빨갛게 → 방 끝까지 돌진 (회피나 2단 점프로 피함) */
+ spit:{wind:.95}    /* 부풀었다가 슬라임 덩어리 5개를 부채꼴로 뱉음 */
 };
 const GOLD={slime:2,mush:3,bat:2,boss:40}; /* 처치 시 골드 (조금씩 흔들림) */
 const EATK={
@@ -522,7 +522,7 @@ function updEnemies(dt){
    e.x+=e.dir*d.speed*dt*(chase?1.6:.6);
    if(e.acd<=0&&dist<A.range&&Math.abs(p.y-e.y)<(e.k==='mush'?260:160)&&e.vy===0){e.st='wind';e.stT=A.wind;e.dir=Math.sign(dx)||1}
   }
-if(!d.fly){const py=e.y,fall=e.vy;e.vy+=2200*dt;e.y+=e.vy*dt;const gy=ground(e,py,10,d.boss||e.st==='act'&&e.ty+70>e.y+20);if(gy!=null){e.y=gy;e.vy=0; /* 점프 공격은 목표가 아래면 발판을 지나침 */
+if(!d.fly){const py=e.y,fall=e.vy;e.vy+=(d.boss?1400:2200)*dt;e.y+=e.vy*dt;const gy=ground(e,py,10,d.boss||e.st==='act'&&e.ty+70>e.y+20);if(gy!=null){e.y=gy;e.vy=0; /* 점프 공격은 목표가 아래면 발판을 지나침 */
    if(e.st==='act'&&e.k==='slime'&&e.stT<1.1){e.st='rec';e.stT=.45;e.vx=0;shake=Math.max(shake,.1);dust(e.x,e.y,1,6);dust(e.x,e.y,-1,6)}}} /* 슬라임 착지 */
 if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max(shake,.08)}e.x=Math.max(20,Math.min(RW-20,e.x))} /* 벽에 부딪히면 살짝 튕김 */
   if(!d.boss&&p.roll>0&&e.st==='act'&&overlap(box(e),pbox(p)))perfectDodge(); /* 반격은 적의 공격(공격 중인 몸통, 포자, 충격파)에만 */
@@ -541,7 +541,7 @@ if(e.x<20||e.x>RW-20){if(e.stun>0&&Math.abs(e.vx)>250){e.vx*=-.35;shake=Math.max
    if(p.inv<=0&&overlap({x:o.x-26,y:FL-44,w:52,h:44},pbox(p))){hurt(1,o.x);o.l=0}
    else if(p.roll>0&&overlap({x:o.x-26,y:FL-44,w:52,h:44},pbox(p)))perfectDodge();
    if(o.x<0||o.x>RW)o.l=0;continue}
-  o.vy+=1400*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.l-=dt;
+  o.vy+=(o.g||1400)*dt;o.x+=o.vx*dt;o.y+=o.vy*dt;o.l-=dt;
   if(Math.random()<.5)fx.push({x:o.x,y:o.y,vx:rnd(-30,30),vy:rnd(-30,10),l:.3,c:'#c8a6ff',s:4,g:0});
   const z=o.big?20:12,ob={x:o.x-z,y:o.y-z,w:z*2,h:z*2};
   if(!o.ref&&p.roll>0&&overlap(ob,pbox(p)))perfectDodge();
@@ -558,21 +558,21 @@ function updBoss(e,dt,dx,dist){
   if(e.acd<=0&&e.vy===0){e.pat=dist>520?pick(['charge','spit','slam']):pick(['slam','slam','spit','charge']);e.st='wind';e.stT=BATK[e.pat].wind;e.tx=p.x}
   return}
  e.stT-=dt;
- if(e.st==='wind'){e.dir=Math.sign(dx)||e.dir;e.tx=p.x;
+ if(e.st==='wind'){if(e.stT>.35){e.dir=Math.sign(dx)||e.dir;e.tx=Math.max(160,Math.min(RW-160,p.x))} /* 마지막 0.35초는 조준 고정 (표시된 자리를 보고 피할 수 있게) */
   if(e.stT<=0){e.st='act';
-   if(e.pat==='slam'){e.vy=-1150;e.y-=2;e.vx=Math.max(-520,Math.min(520,(e.tx-e.x)/1));e.stT=2;dust(e.x,e.y,1,8);dust(e.x,e.y,-1,8)}
-   else if(e.pat==='charge'){e.vx=e.dir*760;e.stT=1.6}
-   else{for(let i=0;i<5;i++){const a=-.35-i*.18;shots.push({x:e.x+e.dir*80,y:e.y-160,vx:e.dir*Math.cos(a)*(380+i*70),vy:Math.sin(a)*620,l:3,big:1})}e.st='rec';e.stT=.7;shake=.15}}
+   if(e.pat==='slam'){e.vy=-980;e.y-=2;e.vx=Math.max(-420,Math.min(420,(e.tx-e.x)/1.4));e.stT=2.6;dust(e.x,e.y,1,8);dust(e.x,e.y,-1,8)}
+   else if(e.pat==='charge'){e.vx=e.dir*540;e.stT=2.6}
+   else{for(let i=0;i<5;i++){const a=-.35-i*.18;shots.push({x:e.x+e.dir*80,y:e.y-160,vx:e.dir*Math.cos(a)*(270+i*50),vy:Math.sin(a)*500,l:4,big:1,g:800})}e.st='rec';e.stT=.7;shake=.15}}
   return}
  if(e.st==='act'){
   e.x+=e.vx*dt;
   if(e.pat==='charge'){if(Math.random()<.5)dust(e.x-e.dir*100,e.y,-e.dir,2);
    if(e.x<150||e.x>RW-150||e.stT<=0){e.x=Math.max(150,Math.min(RW-150,e.x));e.vx=0;e.st='rec';e.stT=1;shake=.3;dust(e.x+e.dir*120,e.y-60,-e.dir,10)}} /* 벽에 부딪혀 잠깐 멍함 */
-  else if(e.pat==='slam'&&e.stT<1.9&&e.vy===0){ /* 착지: 양쪽으로 바닥 충격파 */
+  else if(e.pat==='slam'&&e.stT<2.5&&e.vy===0){ /* 착지: 양쪽으로 바닥 충격파 */
    e.vx=0;e.st='rec';e.stT=.9;shake=.45;dust(e.x,e.y,1,14);dust(e.x,e.y,-1,14);
-   for(const sd of[-1,1])shots.push({x:e.x+sd*120,y:FL,vx:sd*560,vy:0,l:1.7,gw:1})}
+   for(const sd of[-1,1])shots.push({x:e.x+sd*120,y:FL,vx:sd*380,vy:0,l:2.4,gw:1})}
   return}
- if(e.stT<=0){e.st=null;e.acd=1.1+Math.random()*.8}
+ if(e.stT<=0){e.st=null;e.acd=1.7+Math.random()*1}
 }
 function openOffer(){
  const pool=RELICS.filter(r=>!G.relics.includes(r)&&(!r.need||r.need(G.c)));
@@ -660,6 +660,16 @@ if(p.atk>0){const a=1-p.atk/(p.atkD||ATK),ext=Math.sin(a*Math.PI)*(p.last===2?30
 }
  function drawBoss(e){
  const d=e.d,wd=e.st==='wind'?1-e.stT/BATK[e.pat].wind:0,red=e.st==='wind'&&e.pat==='charge';
+ /* 위험 표시: 공격이 떨어질 자리를 바닥에 빨갛게 미리 보여줌 */
+ const pul=.25+.2*Math.sin(t*18);
+ if(e.pat==='slam'&&(e.st==='wind'||e.st==='act'&&e.vy!==0)){const lx=e.st==='wind'?e.tx:e.x+e.vx*Math.max(0,(-e.vy+Math.sqrt(Math.max(0,e.vy*e.vy+2*1400*(FL-e.y))))/1400);
+  g.globalAlpha=pul+(e.st==='act'?.25:wd*.25);g.fillStyle='#ff3050';g.beginPath();g.ellipse(lx,FL+2,d.w*.55,16,0,0,7);g.fill();
+  g.globalAlpha=pul*.6;g.fillRect(lx-d.w*.55-260,FL-6,260,10);g.fillRect(lx+d.w*.55,FL-6,260,10);g.globalAlpha=1} /* 착지 자리 + 양쪽 충격파 길 */
+ if(e.pat==='charge'&&e.st==='wind'){const x0=e.x,x1=e.dir>0?RW-150:150;g.globalAlpha=pul*(.6+wd);g.fillStyle='#ff3050';g.fillRect(Math.min(x0,x1),FL-d.h*.7,Math.abs(x1-x0),d.h*.7);g.globalAlpha=1;
+  for(let k=0;k<6;k++){const ax=x0+e.dir*(160+k*120+((t*300)%120));T(e.dir>0?'›':'‹',ax,FL-60,48,'rgba(255,90,110,.8)','center')}} /* 돌진 경로 */
+ if(e.pat==='spit'&&e.st==='wind'){g.globalAlpha=.25+wd*.4;g.strokeStyle='#ff3050';g.lineWidth=4;g.setLineDash([12,10]);
+  for(let i=0;i<5;i++){const a=-.35-i*.18;let x=e.x+e.dir*80,y=e.y-160,vx=e.dir*Math.cos(a)*(270+i*50),vy=Math.sin(a)*500;g.beginPath();g.moveTo(x,y);for(let k=0;k<26;k++){vy+=800*.05;x+=vx*.05;y+=vy*.05;if(y>FL)break;g.lineTo(x,y)}g.stroke()}
+  g.setLineDash([]);g.globalAlpha=1} /* 덩어리가 날아갈 궤적 */
  if(e.st==='wind'){const bl=((t*14)|0)%2;T('!',e.x,e.y-d.h-85,40+wd*14,bl?'#ff4060':'#ffd36a','center')}
  g.save();g.translate(Math.round(e.x+(e.st==='wind'?rnd(-1,1)*wd*6:0)),Math.round(e.y));g.scale(6.9,6.4);
  let sx=1,sy=1+Math.sin(e.ph*4)*.04;
@@ -712,7 +722,7 @@ const DX=RW-132;
   for(let x=q.x+20;x<q.x+q.w-10;x+=60)R(x,q.y+20,6,14,'#2a2147')}
  G.en.forEach(drawE);drawP(G.p);
  for(const c of coins){const sx=Math.abs(Math.cos(t*8+c.x*.05));R(c.x-6*sx,c.y-6,12*sx+1,12,'#ffd36a');R(c.x-3*sx,c.y-4,4*sx+1,4,'#fff6c8')} /* 골드 동전 (임시 그림) */
- for(const o of shots){if(o.gw){g.fillStyle='#ffb35a';g.beginPath();g.moveTo(o.x-28,FL);g.quadraticCurveTo(o.x,FL-60,o.x+28,FL);g.fill();continue}
+ for(const o of shots){if(o.gw){g.globalAlpha=.35;g.fillStyle='#ff6a3a';g.beginPath();g.moveTo(o.x-48,FL);g.quadraticCurveTo(o.x,FL-110,o.x+48,FL);g.fill();g.globalAlpha=1;g.fillStyle='#ffb35a';g.beginPath();g.moveTo(o.x-30,FL);g.quadraticCurveTo(o.x,FL-75,o.x+30,FL);g.fill();g.fillStyle='#fff3c0';g.beginPath();g.moveTo(o.x-14,FL);g.quadraticCurveTo(o.x,FL-40,o.x+14,FL);g.fill();continue} /* 바닥 충격파: 크고 밝게 */
   if(o.big){g.fillStyle='#4fbf74';g.beginPath();g.arc(o.x,o.y,18,0,7);g.fill();g.fillStyle='#bff5cf';g.beginPath();g.arc(o.x-5,o.y-6,6,0,7);g.fill();continue}
   g.fillStyle=o.ref?'#9fe0ff':'#8cd17a';g.beginPath();g.arc(o.x,o.y,11,0,7);g.fill();g.fillStyle='#c8a6ff';g.beginPath();g.arc(o.x-3,o.y-3,5,0,7);g.fill()} /* 포자 (임시 그림) */
   for(const f of fx){g.globalAlpha=Math.min(1,f.l*(f.ring?6:3));if(f.txt){T(f.txt,f.x,f.y,20,f.c,'center')}else if(f.ring){const q=1-f.l/f.L;g.strokeStyle=f.c;g.lineWidth=5*(1-q)+1;g.beginPath();g.arc(f.x,f.y,f.r*(.3+q),0,7);g.stroke()}else{const z=f.s||4;R(f.x-z/2,f.y-z/2,z,z,f.c)}}
