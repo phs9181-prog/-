@@ -130,10 +130,10 @@ const RELICS=[
  {id:'thorn',ic:'🌵',name:'Thorn Armor',desc:'피격 시 주변 적에게 1 피해',
   on:{hurt:p=>{G.en.forEach(e=>{if(!e.dead&&Math.abs(e.x-p.x)<150)dmgE(e,1,200,p.x,true)})}}}
 ];
-const MS=2.4; /* 몬스터 그리기 배율: 캐릭터(화면 키 약 170px) 대비 슬라임·버섯이 허리 높이쯤 오도록 */
+const MSX=3.4,MSY=4.3; /* 땅 몬스터 그리기 배율(가로, 세로): 잽·훅 주먹 높이(바닥에서 약 128px)가 몬스터 윗부분에 닿도록 키를 약 146px로. 박쥐는 2 */
 const MON={
- slime:{hp:3,speed:42,w:86,h:80,col:'#6fcf8a',touch:1,fly:false},
- mush:{hp:4,speed:30,w:86,h:82,col:'#e0566a',touch:1,fly:false},
+ slime:{hp:3,speed:42,w:116,h:140,col:'#6fcf8a',touch:1,fly:false},
+ mush:{hp:4,speed:30,w:124,h:142,col:'#e0566a',touch:1,fly:false},
  bat:{hp:2,speed:95,w:60,h:44,col:'#9a7be0',touch:1,fly:true}
 };
 
@@ -351,7 +351,7 @@ function drawP(p){
 }
 function drawE(e){
  const d=e.d,c=e.fl>0?'#fff':d.col;
- g.save();g.translate(Math.round(e.x),Math.round(e.y));{const m=d.fly?2:MS;g.scale(m,m)}g.fillStyle=c; /* 박쥐는 원래 크기(2) */
+ g.save();g.translate(Math.round(e.x),Math.round(e.y));if(d.fly)g.scale(2,2);else g.scale(MSX,MSY);g.fillStyle=c; /* 박쥐는 원래 크기(2) */
  if(e.k==='slime'){
   const sq=1+Math.sin(e.ph*6)*.07;
   g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(-18,-34*sq,0,-34*sq);g.quadraticCurveTo(18,-34*sq,18,0);g.fill();
