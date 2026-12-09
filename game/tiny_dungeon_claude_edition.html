@@ -281,7 +281,10 @@ function recalc(){
   for(const key in s)if(typeof b[key]==='number'&&s[key]!==b[key])s[key]=b[key]+(s[key]-b[key])*k});
  if(s.callus)s.aspd*=1+.1*R.filter(r=>r.tag==='fist').length*(medal?1.5:1);
  s.maxHp=Math.max(1,Math.round(s.maxHp));
- G.stats=s;G.p.hp=Math.min(G.p.hp,s.maxHp);
+ G.stats=s;const p=G.p;
+ /* 최대 HP가 유물 배치 때문에 줄어 잘린 HP는 보관해 두었다가, 최대 HP가 다시 늘면 돌려줌 (깨진 거울 자리 바꾸기 등) */
+ if(p.hp>s.maxHp){p.hpBank=(p.hpBank||0)+p.hp-s.maxHp;p.hp=s.maxHp}
+ else if(p.hpBank>0){const give=Math.min(p.hpBank,s.maxHp-p.hp);p.hp+=give;p.hpBank-=give}
 }
 const slotsOf=()=>(G.c.slots||9)-(G.relics.some(r=>r.id==='medal')?1:0);
 /* 교체 화면: 최대 10칸을 5열 x 2행 카드로 배치 (그리기와 탭 판정이 같은 값을 씀) */
