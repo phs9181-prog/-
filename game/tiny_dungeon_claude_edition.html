@@ -130,10 +130,11 @@ const RELICS=[
  {id:'thorn',ic:'🌵',name:'Thorn Armor',desc:'피격 시 주변 적에게 1 피해',
   on:{hurt:p=>{G.en.forEach(e=>{if(!e.dead&&Math.abs(e.x-p.x)<150)dmgE(e,1,200,p.x,true)})}}}
 ];
+const MS=2.4; /* 몬스터 그리기 배율: 캐릭터(화면 키 약 170px) 대비 슬라임·버섯이 허리 높이쯤 오도록 */
 const MON={
- slime:{hp:3,speed:42,w:72,h:60,col:'#6fcf8a',touch:1,fly:false},
- mush:{hp:4,speed:30,w:72,h:68,col:'#e0566a',touch:1,fly:false},
- bat:{hp:2,speed:95,w:60,h:44,col:'#9a7be0',touch:1,fly:true}
+ slime:{hp:3,speed:42,w:86,h:80,col:'#6fcf8a',touch:1,fly:false},
+ mush:{hp:4,speed:30,w:86,h:82,col:'#e0566a',touch:1,fly:false},
+ bat:{hp:2,speed:95,w:72,h:52,col:'#9a7be0',touch:1,fly:true}
 };
 
 /* ---------- 격투가 스프라이트 (원본 player_animations.png를 프레임 정리·발 기준선 정렬 후 축소) ---------- */
@@ -350,14 +351,14 @@ function drawP(p){
 }
 function drawE(e){
  const d=e.d,c=e.fl>0?'#fff':d.col;
- g.save();g.translate(Math.round(e.x),Math.round(e.y));g.scale(2,2);g.fillStyle=c;
+ g.save();g.translate(Math.round(e.x),Math.round(e.y));g.scale(MS,MS);g.fillStyle=c;
  if(e.k==='slime'){
   const sq=1+Math.sin(e.ph*6)*.07;
   g.beginPath();g.moveTo(-18,0);g.quadraticCurveTo(-18,-34*sq,0,-34*sq);g.quadraticCurveTo(18,-34*sq,18,0);g.fill();
   R(-8,-17,4,6,'#1a1430');R(4,-17,4,6,'#1a1430');
  }else if(e.k==='mush'){
   R(-7,-18,14,18,e.fl>0?'#fff':'#f2e6d0');
-  g.beginPath();g.ellipse(0,-18,20,16,0,Math.PI,0);g.fill();
+  g.fillStyle=c;g.beginPath();g.ellipse(0,-18,20,16,0,Math.PI,0);g.fill(); /* 갓 색 (예전엔 기둥 색이 남아 갓이 흰색으로 보였음) */
   R(-10,-28,5,5,'#fff');R(4,-24,5,5,'#fff');R(-3,-12,2,4,'#1a1430');R(2,-12,2,4,'#1a1430');
  }else{
   const fl=Math.sin(e.ph*14)*10;
