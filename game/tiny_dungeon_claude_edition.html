@@ -719,16 +719,16 @@ const bgRuin=document.createElement('canvas');bgRuin.width=RW;bgRuin.height=H;co
   poly([[x-w/2,FL-26],[x+w/2,FL-26],[x+w/2,top+rg(0,20)],[x+rg(0,12),top-rg(8,26)],[x-rg(4,14),top+rg(4,14)],[x-w/2,top+rg(10,30)]],'#463e36');
   b.fillStyle='rgba(0,0,0,.25)';b.fillRect(x+w/2-12,top+10,12,FL-26-top-10);b.fillStyle='rgba(255,240,220,.06)';b.fillRect(x-w/2,top+20,6,FL-46-top)}
  for(let i=0,x=320;x<W-260;i++,x+=rg(380,520)){ /* 벽이 무너진 틈: 바깥이 보이고 빛이 들어옴 */
-  const cy=rg(95,215),rx=rg(46,84),ry=rg(36,66),n=14,pts=[];
+  const cy=rg(95,215),rx=rg(26,44),ry=rg(22,40),n=12,pts=[]; /* 좁은 틈 */
   for(let k=0;k<n;k++){const a=k/n*Math.PI*2,m=rg(.72,1.15);pts.push([x+Math.cos(a)*rx*m,cy+Math.sin(a)*ry*m])}
   b.save();b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.closePath();
-  const sk=b.createLinearGradient(0,cy-ry,0,cy+ry);sk.addColorStop(0,'#bcdcf0');sk.addColorStop(.6,'#e9ecd6');sk.addColorStop(1,'#f6e7bf');b.fillStyle=sk;b.fill();b.clip();
-  b.fillStyle='rgba(255,255,255,.7)';b.beginPath();b.ellipse(x-rx*.3+rg(-10,10),cy-ry*.45,rx*.45,ry*.16,0,0,7);b.fill(); /* 구름 */
-  for(let k=0;k<7;k++){b.fillStyle=k%2?'#6f9c58':'#557f45';b.beginPath();b.arc(x+rg(-rx,rx),cy+ry*rg(.45,.9),rg(14,30),0,7);b.fill()} /* 바깥 나뭇잎 */
+  const sk=b.createLinearGradient(0,cy-ry,0,cy+ry);sk.addColorStop(0,'#8ea3ad');sk.addColorStop(.6,'#a9a99a');sk.addColorStop(1,'#b3a68a');b.fillStyle=sk;b.fill();b.clip();
+  b.fillStyle='rgba(220,225,225,.35)';b.beginPath();b.ellipse(x-rx*.3+rg(-10,10),cy-ry*.45,rx*.45,ry*.16,0,0,7);b.fill(); /* 구름 */
+  for(let k=0;k<5;k++){b.fillStyle=k%2?'#56704a':'#46603d';b.beginPath();b.arc(x+rg(-rx,rx),cy+ry*rg(.5,.95),rg(8,18),0,7);b.fill()} /* 바깥 나뭇잎 */
   b.restore();
-  b.lineWidth=7;b.strokeStyle='#120f0d';b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.closePath();b.stroke();
-  for(const[a,c]of pts)if(rr()<.6){b.save();b.translate(a,c);b.rotate(rg(-.6,.6));b.fillStyle=rr()<.5?'#4d443b':'#3f3731';b.fillRect(-rg(8,16),-rg(6,12),rg(14,28),rg(10,20));b.restore()} /* 깨진 돌 가장자리 */
-  for(let k=0;k<3;k++){const vx=x+rg(-rx*.7,rx*.7);let vy=cy+ry*.7;b.strokeStyle='#3f6b38';b.lineWidth=2;b.beginPath();b.moveTo(vx,vy);const L=rg(40,130);for(let q=0;q<L;q+=8){b.lineTo(vx+Math.sin(q*.12+k)*5,vy+q)}b.stroke(); /* 넝쿨 */
+  b.lineWidth=5;b.strokeStyle='#120f0d';b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.closePath();b.stroke();
+  for(const[a,c]of pts)if(rr()<.6){b.save();b.translate(a,c);b.rotate(rg(-.6,.6));b.fillStyle=rr()<.5?'#4d443b':'#3f3731';b.fillRect(-rg(6,11),-rg(5,9),rg(10,20),rg(8,14));b.restore()} /* 깨진 돌 가장자리 */
+  for(let k=0;k<3;k++){const vx=x+rg(-rx*.7,rx*.7);let vy=cy+ry*.7;b.strokeStyle='#3f6b38';b.lineWidth=2;b.beginPath();b.moveTo(vx,vy);const L=rg(30,90);for(let q=0;q<L;q+=8){b.lineTo(vx+Math.sin(q*.12+k)*5,vy+q)}b.stroke(); /* 넝쿨 */
    for(let q=10;q<L;q+=18){b.fillStyle='#5f9150';b.beginPath();b.ellipse(vx+Math.sin(q*.12+k)*5+(q%36?4:-4),vy+q,4,2.5,.5,0,7);b.fill()}}
   RUIN_HOLES.push({x,y:cy,rx,ry})}
  for(let i=0;i<26;i++){const vx=rg(0,W),L=rg(20,90);b.strokeStyle='#33552e';b.lineWidth=2;b.beginPath();b.moveTo(vx,0);for(let q=0;q<L;q+=8)b.lineTo(vx+Math.sin(q*.15+i)*4,q);b.stroke()} /* 천장에서 늘어진 넝쿨 */
@@ -739,14 +739,17 @@ const bgRuin=document.createElement('canvas');bgRuin.width=RW;bgRuin.height=H;co
   for(let k=0;k<rg(4,9);k++){const x=cx+rg(-60,60),sz=rg(10,26),y=FL-sz*rg(.3,.8);poly([[x-sz,FL],[x-sz*.8,y],[x-sz*.1,y-sz*.4],[x+sz*.7,y-sz*.1],[x+sz,FL]],rr()<.5?'#4d443b':'#3a332d');b.fillStyle='rgba(255,240,220,.08)';b.fillRect(x-sz*.5,y-sz*.2,sz*.6,3)}}
  for(const h of RUIN_HOLES){const lx=h.x+(FL-h.y)*.45; /* 빛이 닿는 바닥에 풀 */
   for(let k=0;k<16;k++){const gx=lx+rg(-60,60),hh=rg(6,16);b.strokeStyle=k%2?'#6f9c58':'#557f45';b.lineWidth=2;b.beginPath();b.moveTo(gx,FL);b.lineTo(gx+rg(-4,4),FL-hh);b.stroke()}}
+ const sm=document.createElement('canvas');sm.width=W/3|0;sm.height=H/3|0;const c2=sm.getContext('2d');c2.imageSmoothingEnabled=true;c2.imageSmoothingQuality='high';c2.drawImage(bgRuin,0,0,sm.width,sm.height); /* 배경 전체를 흐리게 (줄였다 다시 키움) */
+ b.clearRect(0,0,W,H);b.imageSmoothingEnabled=true;b.imageSmoothingQuality='high';b.drawImage(sm,0,0,W,H);
+ b.fillStyle='rgba(14,11,9,.38)';b.fillRect(0,0,W,FL);b.fillStyle='rgba(14,11,9,.2)';b.fillRect(0,FL,W,H-FL); /* 배경 대비 낮춤: 캐릭터·발판·적이 잘 보이게 */
 })();
 function drawRuinLight(){ /* 벽 틈으로 들어오는 바깥 빛 + 떠다니는 먼지 */
  g.save();g.globalCompositeOperation='lighter';
  for(const h of RUIN_HOLES){const off=(FL-h.y)*.45;if(h.x+off+200<cam||h.x-200>cam+W)continue;
-  const fl=.85+.15*Math.sin(t*.7+h.x),x0=h.x-h.rx*.6,x1=h.x+h.rx*.6;
-  const gr=g.createLinearGradient(h.x,h.y,h.x+off,FL);gr.addColorStop(0,'rgba(255,238,195,'+.2*fl+')');gr.addColorStop(1,'rgba(255,238,195,.015)');
+  const fl=.85+.15*Math.sin(t*.7+h.x),x0=h.x-h.rx*.5,x1=h.x+h.rx*.5;
+  const gr=g.createLinearGradient(h.x,h.y,h.x+off,FL);gr.addColorStop(0,'rgba(255,238,195,'+.12*fl+')');gr.addColorStop(1,'rgba(255,238,195,.015)');
   g.fillStyle=gr;g.beginPath();g.moveTo(x0,h.y);g.lineTo(x1,h.y);g.lineTo(x1+off+46,FL);g.lineTo(x0+off-46,FL);g.closePath();g.fill();
-  const pg=g.createRadialGradient(h.x+off,FL,4,h.x+off,FL,h.rx*1.8);pg.addColorStop(0,'rgba(255,236,190,'+.22*fl+')');pg.addColorStop(1,'rgba(255,236,190,0)');
+  const pg=g.createRadialGradient(h.x+off,FL,4,h.x+off,FL,h.rx*1.8);pg.addColorStop(0,'rgba(255,236,190,'+.14*fl+')');pg.addColorStop(1,'rgba(255,236,190,0)');
   g.fillStyle=pg;g.beginPath();g.ellipse(h.x+off,FL,h.rx*1.8,26,0,0,7);g.fill();
   for(let k=0;k<14;k++){const u=(t*.04+k*.618+h.x*.001)%1,wf=(k*.37)%1,y=h.y+(FL-h.y)*u,xl=x0+off*u-46*u,xr=x1+off*u+46*u,x=xl+(xr-xl)*wf+Math.sin(t*.8+k)*6;
    g.globalAlpha=Math.sin(u*Math.PI)*.7;g.fillStyle='#fff3d0';g.fillRect(x,y,2,2)}g.globalAlpha=1}
