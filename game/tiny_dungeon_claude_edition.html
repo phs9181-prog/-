@@ -433,7 +433,7 @@ if(hit('KeyC','ShiftLeft','ShiftRight')&&p.rcd<=0&&p.roll<=0&&p.dash<=0&&!(p.spT
   p.roll=ROLL_T;p.rcd=ROLL_T+ROLL_CD;p.atk=0;p.buf=0;p.pd=0;p.dk=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,ROLL_INV);dust(p.x,p.y,-p.f,6);
  }
  if(p.roll>0){const pr=p.roll;p.roll-=dt;if(G.c.dodge==='cart'&&pr>ROLL_T*.5&&p.roll<=ROLL_T*.5&&p.gr)dust(p.x+p.f*20,p.y,p.f,4); /* 옆돌기: 손 짚는 순간 먼지 */
- p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5;popText(p.x,p.y-170,'반동','#7ef0b0')}}}
+ p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5}}}
 if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){p.roll=0;p.dk=0;const chained=p.freeFK>0;if(!chained)p.fkCount=new Map();p.freeFK=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p);
   if(chained&&p.dSet)for(const[e,c]of p.fkCount)if(c>=2)p.dSet.add(e)} /* 하피의 신발: 같은 적은 연쇄 중 최대 2번 */
  /* 콤보: 이전 공격의 캔슬 시점(c)이 지나면 버퍼에 있던 다음 공격으로 바로 이어감 */
