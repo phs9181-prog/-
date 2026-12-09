@@ -722,7 +722,7 @@ const softL=(c,k,clear)=>{const sm=document.createElement('canvas');sm.width=c.w
    b.lineWidth=2;b.strokeStyle='#120f0d';b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.stroke()}
   /* 균열: 벽돌 줄눈을 따라 계단처럼 갈라진 틈, 가운데가 가장 넓음 */
   for(let cx=230;cx<WW-140;cx+=rg(300,420)){
-   const r0=(rr()<.4?0:(rg(0,3)|0)),n=rg(5,9)|0,maxW=rg(5,10),seg=[];let x=Math.round(cx/45)*45;
+   const r0=(rr()<.5?0:(rg(0,3)|0)),n=rg(5,9)|0,maxW=rg(10,17),seg=[]; /* 틈 너비 */let x=Math.round(cx/45)*45;
    for(let i=0;i<n;i++){const row=r0+i,y0=row*BH,y1=y0+BH;if(y1>FL-40)break;const nx=i===0?x:x+(rr()<.5?-45:45); /* 다음 줄 줄눈은 반 칸 옆: 작은 계단 */const w=Math.max(2,maxW*Math.sin(Math.PI*(i+.5)/n));seg.push({x:nx,y0,y1,w,px:x});x=nx}
    if(seg.length<3)continue;
    for(const s of seg){s.j=[0,1,2,3].map(()=>rg(-2.5,2.5))} /* 들쭉날쭉 */
@@ -732,9 +732,13 @@ const softL=(c,k,clear)=>{const sm=document.createElement('canvas');sm.width=c.w
    for(const s of seg)for(let k=0;k<3;k++)if(rr()<.5){b.fillStyle=rr()<.5?'#55402f':'#4a3a2c';const yy=rg(s.y0,s.y1);b.fillRect(s.x+(rr()<.5?-1:1)*(s.w/2+rg(2,6))-4,yy,rg(5,10),rg(4,8))} /* 깨진 벽돌 속살 */
    b.strokeStyle='#a89d86';path(0);b.strokeStyle='#d8ccb0';path(0,.45) /* 틈으로 보이는 바깥 빛 */
    b.lineCap='butt';RUIN_CRACKS.push({seg,x:seg.reduce((a,s)=>a+s.x,0)/seg.length,y0:seg[0].y0,y1:seg[seg.length-1].y1,w:maxW})}
-  let gr=b.createLinearGradient(0,0,0,FL);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(.35,'rgba(0,0,0,.1)');gr.addColorStop(1,'rgba(0,0,0,.35)');b.fillStyle=gr;b.fillRect(0,0,WW,FL);
+  let gr=b.createLinearGradient(0,0,0,FL);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(0,0,0,.08)');gr.addColorStop(1,'rgba(0,0,0,.35)');b.fillStyle=gr;b.fillRect(0,0,WW,FL);
+  for(let x=-20;x<WW;x+=rg(60,170)){const w=rg(40,140),d=rg(14,46);b.fillStyle='#cfd3cc';b.beginPath();b.moveTo(x,0);for(let k=0;k<=6;k++)b.lineTo(x+w*k/6,(k%2?d:d*rg(.3,.7)));b.lineTo(x+w,0);b.fill()} /* 무너진 천장 틈: 위에서 하늘이 보임 */
+  for(let x=0;x<WW;x+=rg(30,70)){b.fillStyle='#16120f';b.beginPath();b.moveTo(x,0);b.lineTo(x+rg(8,20),rg(18,60));b.lineTo(x+rg(22,40),rg(4,20));b.lineTo(x+40,0);b.fill()} /* 남은 천장 돌 */
   for(let i=0;i<18;i++){const vx=rg(0,WW),L=rg(20,80);b.strokeStyle='#33552e';b.lineWidth=2;b.beginPath();b.moveTo(vx,0);for(let q=0;q<L;q+=8)b.lineTo(vx+Math.sin(q*.15+i)*4,q);b.stroke()}
-  softL(ruinWall,3.2);b.fillStyle='rgba(14,11,9,.42)';b.fillRect(0,0,WW,H)} /* 가장 멀어서 가장 흐리고 어둡게 */
+  softL(ruinWall,3.2);b.fillStyle='rgba(16,13,11,.22)';b.fillRect(0,0,WW,H);
+  b.fillStyle='rgba(128,136,142,.26)';b.fillRect(0,0,WW,FL); /* 공기원근법: 멀수록 대비가 낮고 회청색 안개가 낌 */
+  const tg=b.createLinearGradient(0,0,0,FL*.62);tg.addColorStop(0,'rgba(222,226,214,.5)');tg.addColorStop(.35,'rgba(200,206,198,.2)');tg.addColorStop(1,'rgba(200,206,198,0)');b.fillStyle=tg;b.fillRect(0,0,WW,FL)} /* 천장이 무너져 위쪽이 밝음 */
  /* --- 부서진 기둥 (중간 겹) --- */
  {const b=ruinPil.getContext('2d'),WW=ruinPil.width;
   for(let x=150;x<WW-100;x+=rg(420,600)){const top=FL-rg(190,360),w=50;b.fillStyle='#2b2520';b.fillRect(x-w/2-12,FL-30,w+24,30);
@@ -742,7 +746,8 @@ const softL=(c,k,clear)=>{const sm=document.createElement('canvas');sm.width=c.w
    b.fillStyle='rgba(0,0,0,.3)';b.fillRect(x+w/2-14,top+12,14,FL-42-top);b.fillStyle='rgba(255,240,220,.07)';b.fillRect(x-w/2,top+20,6,FL-50-top);
    for(let yy=top+30;yy<FL-40;yy+=rg(30,60)){b.strokeStyle='#1a1512';b.lineWidth=2;b.beginPath();b.moveTo(x-w/2,yy);b.lineTo(x+w/2,yy+rg(-4,4));b.stroke()}
    if(rr()<.6){b.strokeStyle='#3f6b38';b.lineWidth=2;b.beginPath();b.moveTo(x-10,top+10);for(let q=0;q<rg(60,160);q+=8)b.lineTo(x-10+Math.sin(q*.1)*8,top+10+q);b.stroke()}}
-  softL(ruinPil,1.8);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(14,11,9,.25)';b.fillRect(0,0,WW,H);b.globalCompositeOperation='source-over'}
+  softL(ruinPil,1.8);b.globalCompositeOperation='source-atop';b.fillStyle='rgba(16,13,11,.12)';b.fillRect(0,0,WW,H);b.fillStyle='rgba(128,136,142,.14)';b.fillRect(0,0,WW,H); /* 벽보다 가까워서 안개가 덜함 */
+  const tg=b.createLinearGradient(0,0,0,FL*.6);tg.addColorStop(0,'rgba(222,226,214,.35)');tg.addColorStop(1,'rgba(222,226,214,0)');b.fillStyle=tg;b.fillRect(0,0,WW,FL);b.globalCompositeOperation='source-over'}
  /* --- 바닥 (게임 판정과 같은 겹) --- */
  {const b=ruinFloor.getContext('2d'),WW=ruinFloor.width;
   b.fillStyle='#1a1613';b.fillRect(0,FL,WW,H-FL);b.fillStyle='#4a4138';b.fillRect(0,FL,WW,5);
@@ -793,7 +798,7 @@ function drawGolem(e){
  if(e.st==='wind'){if(e.pat==='sweep'){af=-1.1*wd;lean=-.06*wd}else if(e.pat==='quake'){af=ab=2.9*wd;lean=-.05*wd}else{af=ab=3*Math.min(1,wd*1.6)}}
  else if(e.st==='act'&&e.pat==='sweep'){const a=1-e.stT/.3;af=-1.1+3.2*Math.min(1,a*1.6);lean=.1}
  else if(e.st==='rec'){const a=Math.max(0,e.stT);if(e.pat==='sweep'){af=2.1*Math.min(1,a/.75);lean=.08}else if(e.pat==='quake'){af=ab=.25+.3*Math.min(1,a);lean=.12*Math.min(1,a)}else{af=1.5*Math.min(1,a/.8)}}
- g.save();g.translate(Math.round(e.x+(e.st==='wind'?rnd(-1,1)*wd*5:0)),Math.round(e.y));g.scale(dir,1);
+ g.save();g.translate(Math.round(e.x+(e.st==='wind'?rnd(-1,1)*wd*5:0)),Math.round(e.y));g.scale(dir,1);g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=8; /* 밝은 배경과 구분되게 테두리 그림자 */
  if(e.st==='act'&&e.pat==='sweep'){g.globalAlpha=.35;g.strokeStyle='#ffe2a0';g.lineWidth=26;g.beginPath();g.arc(60,-140,190,-1.3,1.05);g.stroke();g.globalAlpha=1} /* 휩쓰는 궤적 */
  const arm=(sx,a,c,boulder)=>{g.save();g.translate(sx,-178);g.rotate(-a);R(-22,-10,44,86,c);R(-14,6,6,40,dk);R(-32,66,64,52,c===dk?dk:lt);R(-32,108,64,10,dk);g.restore()};
  arm(-70,ab,dk); /* 뒤쪽 팔 */
