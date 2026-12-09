@@ -721,8 +721,8 @@ const softL=(c,k,clear)=>{const sm=document.createElement('canvas');sm.width=c.w
   for(let i=0;i<30;i++){let x=rg(0,WW),y=rg(10,FL-60);const pts=[[x,y]];for(let k=0;k<rg(4,8);k++){x+=rg(-18,18);y+=rg(6,22);pts.push([x,y])} /* 가는 금 */
    b.lineWidth=2;b.strokeStyle='#120f0d';b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.stroke()}
   /* 균열: 벽돌 줄눈을 따라 계단처럼 갈라진 틈, 가운데가 가장 넓음 */
-  for(let cx=230;cx<WW-140;cx+=rg(300,420)){
-   const r0=(rr()<.5?0:(rg(0,3)|0)),n=rg(5,9)|0,maxW=rg(10,17),seg=[]; /* 틈 너비 */let x=Math.round(cx/45)*45;
+  for(let cx=150;cx<WW-100;cx+=rg(190,290)){
+   const r0=(rr()<.3?0:(rg(1,6)|0)),n=rg(4,8)|0,maxW=rg(10,17),seg=[]; /* 틈 너비 */let x=Math.round(cx/45)*45;
    for(let i=0;i<n;i++){const row=r0+i,y0=row*BH,y1=y0+BH;if(y1>FL-40)break;const nx=i===0?x:x+(rr()<.5?-45:45); /* 다음 줄 줄눈은 반 칸 옆: 작은 계단 */const w=Math.max(2,maxW*Math.sin(Math.PI*(i+.5)/n));seg.push({x:nx,y0,y1,w,px:x});x=nx}
    if(seg.length<3)continue;
    for(const s of seg){s.j=[0,1,2,3].map(()=>rg(-2.5,2.5))} /* 들쭉날쭉 */
@@ -731,7 +731,21 @@ const softL=(c,k,clear)=>{const sm=document.createElement('canvas');sm.width=c.w
    b.lineCap='round';b.lineJoin='round';b.strokeStyle='#0c0a08';path(5); /* 그늘진 가장자리 */
    for(const s of seg)for(let k=0;k<3;k++)if(rr()<.5){b.fillStyle=rr()<.5?'#55402f':'#4a3a2c';const yy=rg(s.y0,s.y1);b.fillRect(s.x+(rr()<.5?-1:1)*(s.w/2+rg(2,6))-4,yy,rg(5,10),rg(4,8))} /* 깨진 벽돌 속살 */
    b.strokeStyle='#a89d86';path(0);b.strokeStyle='#d8ccb0';path(0,.45) /* 틈으로 보이는 바깥 빛 */
-   b.lineCap='butt';RUIN_CRACKS.push({seg,x:seg.reduce((a,s)=>a+s.x,0)/seg.length,y0:seg[0].y0,y1:seg[seg.length-1].y1,w:maxW})}
+   b.lineCap='butt';const holes=[];
+   const nh=rr()<.12?0:rr()<.6?1:2;for(let h=0;h<nh;h++){ /* 균열이 벌어져 생긴 구멍: 높이·크기 제각각 */
+    const sg=seg[h===0?(seg.length*rg(.35,.75))|0:1+((rr()*(seg.length-2))|0)],hx=sg.x+rg(-8,8),hy=rg(sg.y0,sg.y1),rx=rg(26,64),ry=rg(24,54),pts=[];
+    if(holes.some(o=>Math.abs(o.y-hy)<o.ry+ry))continue;
+    for(let k=0;k<14;k++){const a=k/14*Math.PI*2,m=rg(.6,1.2)*(Math.abs(Math.sin(a))>.8?1.15:1);pts.push([hx+Math.cos(a)*rx*m,hy+Math.sin(a)*ry*m])} /* 위아래로 갈라진 들쭉날쭉한 모양 */
+    const pp=()=>{b.beginPath();pts.forEach(([a,c],k)=>k?b.lineTo(a,c):b.moveTo(a,c));b.closePath()};
+    b.lineWidth=6;b.strokeStyle='#0c0a08';pp();b.stroke();
+    b.save();pp();const sk=b.createLinearGradient(0,hy-ry,0,hy+ry);sk.addColorStop(0,'#c6e0ec');sk.addColorStop(.6,'#eaead2');sk.addColorStop(1,'#f0dcae');b.fillStyle=sk;b.fill();b.clip(); /* 바깥 하늘 */
+    b.fillStyle='rgba(235,238,236,.45)';b.beginPath();b.ellipse(hx-rx*.3,hy-ry*.4,rx*.5,ry*.15,0,0,7);b.fill();
+    for(let k=0;k<5;k++){b.fillStyle=k%2?'#6f9c58':'#5a8548';b.beginPath();b.arc(hx+rg(-rx,rx),hy+ry*rg(.4,.95),rg(rx*.25,rx*.5),0,7);b.fill()} /* 바깥 나뭇잎 */
+    b.restore();
+    for(const[a,c]of pts)if(rr()<.55){b.save();b.translate(a,c);b.rotate(rg(-.6,.6));b.fillStyle=rr()<.5?'#55402f':'#4a3a2c';b.fillRect(-rg(5,10),-rg(4,8),rg(9,18),rg(7,13));b.restore()} /* 깨진 벽돌 가장자리 */
+    for(let k=0;k<(rr()<.5?1:2);k++){const vx=hx+rg(-rx*.6,rx*.6);let vy=hy+ry*.7;b.strokeStyle='#3f6b38';b.lineWidth=2;b.beginPath();b.moveTo(vx,vy);const L=rg(25,80);for(let q=0;q<L;q+=8)b.lineTo(vx+Math.sin(q*.12+k)*4,vy+q);b.stroke()} /* 넝쿨 */
+    holes.push({x:hx,y:hy,rx,ry})}
+   RUIN_CRACKS.push({seg,holes,x:seg.reduce((a,s)=>a+s.x,0)/seg.length,y0:seg[0].y0,y1:seg[seg.length-1].y1,w:maxW})}
   let gr=b.createLinearGradient(0,0,0,FL);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(.6,'rgba(0,0,0,.08)');gr.addColorStop(1,'rgba(0,0,0,.35)');b.fillStyle=gr;b.fillRect(0,0,WW,FL);
   for(let x=-20;x<WW;x+=rg(60,170)){const w=rg(40,140),d=rg(14,46);b.fillStyle='#cfd3cc';b.beginPath();b.moveTo(x,0);for(let k=0;k<=6;k++)b.lineTo(x+w*k/6,(k%2?d:d*rg(.3,.7)));b.lineTo(x+w,0);b.fill()} /* 무너진 천장 틈: 위에서 하늘이 보임 */
   for(let x=0;x<WW;x+=rg(30,70)){b.fillStyle='#16120f';b.beginPath();b.moveTo(x,0);b.lineTo(x+rg(8,20),rg(18,60));b.lineTo(x+rg(22,40),rg(4,20));b.lineTo(x+40,0);b.fill()} /* 남은 천장 돌 */
@@ -769,7 +783,10 @@ function drawRuinLight(){ /* 균열로 새어 들어오는 가는 빛 + 떠다�
   const gr=g.createLinearGradient(c.x,c.y0,c.x+(FL-c.y0)*.3,FL);gr.addColorStop(0,'rgba(255,238,200,'+a+')');gr.addColorStop(1,'rgba(255,238,200,0)');
   g.fillStyle=gr;g.beginPath();g.moveTo(c.x-c.w*.5,c.y0);g.lineTo(fx0+18,FL);g.lineTo(fx1-6,FL);g.lineTo(c.x-c.w*.5,c.y1);g.closePath();g.fill();
   for(let k=0;k<10;k++){const u=(t*.035+k*.618+c.x*.001)%1,v=(k*.37)%1,yt=c.y0+(c.y1-c.y0)*v,y=yt+(FL-yt)*u,x=c.x+(y-yt)*.45+Math.sin(t*.8+k)*4;
-   g.globalAlpha=Math.sin(u*Math.PI)*.55;g.fillStyle='#fff3d0';g.fillRect(x,y,2,2)}g.globalAlpha=1}
+   g.globalAlpha=Math.sin(u*Math.PI)*.55;g.fillStyle='#fff3d0';g.fillRect(x,y,2,2)}g.globalAlpha=1
+  for(const h of c.holes){const off=(FL-h.y)*.45,x0=h.x-h.rx*.55,x1=h.x+h.rx*.55,hg=g.createLinearGradient(h.x,h.y,h.x+off,FL); /* 구멍으로 들어오는 넓은 빛 */
+   hg.addColorStop(0,'rgba(255,238,200,'+.13*fl+')');hg.addColorStop(1,'rgba(255,238,200,0)');g.fillStyle=hg;g.beginPath();g.moveTo(x0,h.y);g.lineTo(x1,h.y);g.lineTo(x1+off+30,FL);g.lineTo(x0+off-30,FL);g.closePath();g.fill();
+   for(let k=0;k<8;k++){const u=(t*.04+k*.618+h.x*.002)%1,v=(k*.41)%1,y=h.y+(FL-h.y)*u,x=x0+(x1-x0)*v+off*u+(v-.5)*60*u+Math.sin(t*.8+k)*5;g.globalAlpha=Math.sin(u*Math.PI)*.6;g.fillStyle='#fff3d0';g.fillRect(x,y,2,2)}g.globalAlpha=1}}
  g.restore();
 }
 const stageOf=()=>Math.max(1,Math.ceil(G.room/10));
