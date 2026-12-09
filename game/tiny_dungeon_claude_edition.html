@@ -60,7 +60,7 @@ html,body{touch-action:manipulation;overscroll-behavior:none}
 </head>
 <body>
 <canvas id="c" width="960" height="540"></canvas>
-<p>A/D 또는 ←/→ 이동 · W/Space/↑ 점프 (↓+점프: 발판 아래로) · Z 공격(3연타 콤보)· 공중에서 한 번 더 점프 · C/Shift 회피(격투가: 옆돌기) · X 스킬 · V 필살기(게이지) · P 일시정지</p>
+<p>A/D 또는 ←/→ 이동 · W/Space/↑ 점프 (↓+점프 또는 ↓+회피: 발판 아래로) · Z 공격(3연타 콤보)· 공중에서 한 번 더 점프 · C/Shift 회피(격투가: 옆돌기) · X 스킬 · V 필살기(게이지) · P 일시정지</p>
 <div id="pad">
  <div class="g"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
  <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="KeyC">회피</button><button data-k="ArrowUp">점프</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
@@ -431,6 +431,7 @@ function updPlayer(dt){
  /* 구르기: 공격 중에도 끊고 굴러서 피함. 앞쪽 대부분 무적 */
 if(hit('KeyC','ShiftLeft','ShiftRight')&&p.rcd<=0&&p.roll<=0&&p.dash<=0&&!(p.spT>0)&&!(p.hurtT>.15)){
   p.roll=ROLL_T;p.rExt=0;p.rcd=ROLL_T+ROLL_CD;p.atk=0;p.buf=0;p.pd=0;p.dk=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,ROLL_INV);dust(p.x,p.y,-p.f,6);
+  if(any('KeyS','ArrowDown')&&p.gr&&p.y<FL){p.drop=.3;p.gr=false;p.coy=0;p.y+=2} /* ↓+회피: 구르면서 발판 아래로 내려감 */
  }
  if(p.roll>0){const pr=p.roll;p.roll-=dt;if(G.c.dodge==='cart'&&pr>ROLL_T*.5&&p.roll<=ROLL_T*.5&&p.gr)dust(p.x+p.f*20,p.y,p.f,4); /* 옆돌기: 손 짚는 순간 먼지 */
  if(p.roll<=0&&(p.rExt||0)<.5&&touchingEnemy(p)){p.roll=.001;p.rExt=(p.rExt||0)+dt;p.inv=Math.max(p.inv,.15)} /* 몬스터와 겹친 채 끝나면 빠져나갈 때까지 더 굴러감 (최대 0.5초) */
