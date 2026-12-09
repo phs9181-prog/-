@@ -169,7 +169,7 @@ const RELICS=[
  /* ---- 2026-12-09 사용자 확정 목록으로 추가한 유물 (need: 그 캐릭터에게만 나옴) ---- */
  {id:'iron',ic:'🩹',name:'철권 붕대',tag:'fist',desc:'발차기 대신 잽·크로스 4연타, 게이지 1.5배',mod:s=>{s.iron=1;s.sgMul*=1.5}},
  {id:'counter',ic:'🎯',name:'반격 자세',desc:'적 공격을 아슬아슬하게 회피하면 다음 한 방 3배',mod:s=>{s.counter=1}},
- {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 바로 한 번 더 (같은 적에게 최대 2번)',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
+ {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 쿨타임 없이 바로 다시 사용. 같은 적을 2번 맞히면 그 적에게만 쿨타임',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
  {id:'echo',ic:'🔔',name:'메아리 주먹',tag:'fist',desc:'크로스 적중 시 작은 참격파가 날아감',mod:s=>{s.echo=1}},
  {id:'heavy',ic:'🥾',name:'무거운 신발',desc:'공중 내려찍기 피해 2배 + 착지 충격파',mod:s=>{s.heavy=1}},
  {id:'grit',ic:'🔥',name:'투지',desc:'HP 1일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
@@ -435,8 +435,10 @@ if(hit('KeyC','ShiftLeft','ShiftRight')&&p.rcd<=0&&p.roll<=0&&p.dash<=0&&!(p.spT
  if(p.roll>0){const pr=p.roll;p.roll-=dt;if(G.c.dodge==='cart'&&pr>ROLL_T*.5&&p.roll<=ROLL_T*.5&&p.gr)dust(p.x+p.f*20,p.y,p.f,4); /* 옆돌기: 손 짚는 순간 먼지 */
  if(p.roll<=0&&(p.rExt||0)<.5&&touchingEnemy(p)){p.roll=.001;p.rExt=(p.rExt||0)+dt;p.inv=Math.max(p.inv,.15)} /* 몬스터와 겹친 채 끝나면 빠져나갈 때까지 더 굴러감 (최대 0.5초) */
  p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25||p.rExt>0?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5}}}
-if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){p.roll=0;p.dk=0;const chained=p.freeFK>0;if(!chained)p.fkCount=new Map();p.freeFK=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p);
-  if(chained&&p.dSet)for(const[e,c]of p.fkCount)if(c>=2)p.dSet.add(e)} /* 하피의 신발: 같은 적은 연쇄 중 최대 2번 */
+if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){const fd=dir||p.f;
+  const lockE=s.fkChain&&G.c.ab.name==='Flying Kick'?G.en.find(e=>e.fkLock>0&&!e.dead&&(e.x-p.x)*fd>-30&&(e.x-p.x)*fd<420&&Math.abs((e.d.fly?e.y-40:e.y-e.d.h/2)-(p.y-60))<190):null; /* 하피의 신발: 2번 맞은 적이 날아차기 앞에 있으면 안 나감 */
+  if(lockE){if(!(lockE.fkFlash>0)){lockE.fkFlash=.4;popText(lockE.x,lockE.y-(lockE.d.fly?80:lockE.d.h)-30,'🪶'+Math.ceil(lockE.fkLock),'#cfc6e8')}}
+  else{p.roll=0;p.dk=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p)}}
  /* 콤보: 이전 공격의 캔슬 시점(c)이 지나면 버퍼에 있던 다음 공격으로 바로 이어감 */
  const mv=MOVES[p.last],el=(p.atkD||0)-p.atk,seq=s.iron?[0,1,0,1]:[0,1,2]; /* 철권 붕대: 잽·크로스 4연타 */
  if(p.buf>0&&!p.gr&&p.atk<=0&&!(p.dk>0)&&p.dash<=0&&p.roll<=0&&!(p.spT>0)&&p.y<FL-40){ /* 공중 기본 공격: 앞으로 떨어지며 발로 내려찍기 */
@@ -462,9 +464,9 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   if(p.gr&&p.dash<DASH_T-.1)p.dash=0;
   if(p.dash<=0&&!(p.recoilT>0)&&(p.fkExt||0)<.5&&touchingEnemy(p)){p.dash=.001;p.fkExt=(p.fkExt||0)+dt;p.inv=Math.max(p.inv,.15);if(p.gr)p.vy=0} /* 몬스터와 겹친 채 끝나면 몸 밖으로 나갈 때까지 조금 더 날아감 (최대 0.5초) */
   const before=new Set(p.dSet);
-  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain){ /* 하피의 신발: 맞히면 반동으로 뒤로 튕겨 나고, 같은 적 2번 전까지는 바로 다시 날아차기 */
-   const fresh=[...p.dSet].filter(e=>!before.has(e));let again=false;
-   for(const e of fresh){const c=(p.fkCount.get(e)||0)+1;p.fkCount.set(e,c);if(c<2&&!e.dead)again=true}
+  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain){ /* 하피의 신발: 맞히면 반동으로 뒤로 튕겨 나고 쿨타임이 바로 돌아옴 */
+   const fresh=[...p.dSet].filter(e=>!before.has(e)),again=true;
+   for(const e of fresh){e.fkHits=(e.fkHits||0)+1;e.fkT=3;if(e.fkHits>=2){e.fkHits=0;e.fkLock=G.c.ab.cd*s.cdMul}} /* 같은 적을 2번 맞히면 그 적에게만 쿨타임 */
    p.dash=0;p.recoilT=.28;p.vx=-p.f*460;p.vy=-620;p.gr=false;p.aj=Math.max(p.aj,1);fx.push({x:p.x+p.f*50,y:p.y-80,ring:1,l:.2,L:.2,r:50,c:'#cfc6e8'});
    if(again){p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')}}
   if(p.dash<=0&&!(p.recoilT>0))p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
@@ -502,7 +504,7 @@ function updEnemies(dt){
  for(const e of G.en){
   if(e.dead)continue;
   const d=e.d,dx=p.x-e.x,dist=Math.abs(dx);
-  e.fl=Math.max(0,e.fl-dt);e.tc=Math.max(0,e.tc-dt);e.ph+=dt;e.acd-=dt;
+  e.fl=Math.max(0,e.fl-dt);e.tc=Math.max(0,e.tc-dt);e.ph+=dt;e.acd-=dt;e.fkLock=(e.fkLock||0)-dt;e.fkFlash=(e.fkFlash||0)-dt;e.fkT=(e.fkT||0)-dt;if(e.fkT<=0)e.fkHits=0;
   const A=EATK[e.k];
   if(d.boss){updBoss(e,dt,dx,dist)}
   else if(e.stun>0){e.stun-=dt;e.x+=e.vx*dt;e.vx*=Math.pow(.004,dt);if(e.d.fly){e.y+=e.vy*dt;e.vy*=Math.pow(.02,dt)}} /* 넉백: 시간 기준 감속 */
@@ -699,6 +701,7 @@ if(p.atk>0){const a=1-p.atk/(p.atkD||ATK),ext=Math.sin(a*Math.PI)*(p.last===2?30
  g.restore();
 }
 function drawE(e){
+ if(e.fkLock>0&&G.stats.fkChain){g.globalAlpha=.6;T('🪶'+Math.ceil(e.fkLock),e.x,e.y-(e.d.fly?60:e.d.h)-(e.d.boss?100:16),14,'#cfc6e8','center');g.globalAlpha=1} /* 하피의 신발: 이 적에게 날아차기 쿨타임 */
  if(e.d.boss){drawBoss(e);return}
  const d=e.d,c=e.fl>0?'#fff':d.col,w=e.st==='wind'?1-e.stT/EATK[e.k].wind:0; /* w: 준비 동작 진행도 0→1 */
  if(e.st==='wind'){ /* 예고: 머리 위 느낌표 + 박쥐는 날아들 방향 표시 */
