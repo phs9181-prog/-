@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>REMNANTS</title>
 <meta name="claude:search" content="A small 2D action roguelike. A hooded fighter (격투가) or a knight (기사) fights slimes, mushrooms and bats room by room. Move, jump, chain a three-hit punch combo, use a character skill, and pick relics into nine slots (ten for the fighter) after each room. Dark pixel-art dungeon look, keyboard controls. Similar in spirit to Dead Cells or Soul Knight in miniature.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,7 +21,8 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
 canvas{display:block;width:min(100vw,calc((100vh - 56px) * 16 / 9));aspect-ratio:16/9;max-width:100%;image-rendering:pixelated;background:#000}
 p{margin:0;font-size:13px;color:var(--mut);text-align:center;padding:0 12px}
-html,body{touch-action:manipulation;overscroll-behavior:none}
+html,body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+canvas,#pad,#pad *{touch-action:none}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:5}
 #pad .g{display:flex;gap:12px;align-items:flex-end}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #5b4a94;background:rgba(42,33,71,.72);color:#efeaff;font:700 16px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;width:68px;height:68px;border-radius:50%;padding:0}
@@ -94,6 +95,13 @@ document.querySelectorAll('#pad button').forEach(b=>{
  b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('lostpointercapture',up);
 });
 document.getElementById('pad').addEventListener('contextmenu',e=>e.preventDefault());
+/* 폰에서 연타·두 손가락으로 화면이 확대되지 않게 (iOS 사파리는 viewport 설정을 무시할 때가 있어 직접 막음) */
+['gesturestart','gesturechange','gestureend'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchstart',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchend',e=>e.preventDefault(),{passive:false}); /* 빠른 두 번 탭 확대 방지 (입력은 pointer 이벤트로 받으므로 영향 없음) */
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+addEventListener('contextmenu',e=>e.preventDefault());
 function layoutPad(){
  const pad=document.getElementById('pad'),r=cv.getBoundingClientRect(),bar=r.left;
  const side=matchMedia('(orientation:landscape)').matches&&bar>=110;
