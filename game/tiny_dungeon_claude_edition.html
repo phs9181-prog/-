@@ -493,7 +493,7 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   if(p.dash<=0&&!(p.recoilT>0))p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
  }else if(p.dk>0){ /* 내려찍기: 앞으로 비스듬히 빠르게 떨어짐, 맞히면 튕겨 오름 */
   p.vx=p.f*320;p.vy=950;
-  if(strike({x:p.f>0?p.x-20:p.x-90,y:p.y-90,w:110,h:110},s.dmg*1.5*(s.heavy?2:1),480,p.dkSet,{kick:1,up:-240,hs:.07,sh:.15})&&!s.heavy){p.dk=0;p.vy=-640;p.aj=Math.max(p.aj,1)} /* 맞히면 튕겨 오름 (무거운 신발은 그대로 땅까지 내리꽂음) */
+  if(strike({x:p.f>0?p.x-20:p.x-90,y:p.y-90,w:110,h:110},s.dmg*1.5*(s.heavy?2:1),480,p.dkSet,{kick:1,up:-240,hs:.07,sh:.15})&&!s.heavy&&(p.dkB||0)<2){p.dkB=(p.dkB||0)+1;p.dk=0;p.vy=p.dkB===1?-640:-420;if(p.dkB===1)p.aj=Math.max(p.aj,1)} /* 튕김은 공중에서 최대 2번 (두 번째는 낮게), 3번째부터는 그대로 땅까지. 착지하면 초기화 */ /* 맞히면 튕겨 오름 (무거운 신발은 그대로 땅까지 내리꽂음) */
  }else if(p.recoilT>0){p.recoilT-=dt /* 반동으로 튕겨 나는 중: 조작 잠깐 무시 */
  }else if(p.roll<=0&&!(p.spT>0)){
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;
@@ -515,7 +515,7 @@ const gy=ground(p,py,18,p.drop>0);
  if(gy!=null){if(!p.gr&&p.vy>250){p.landT=LAND_T;dust(p.x,gy,1,3);dust(p.x,gy,-1,3)}
   if(p.dk>0){p.dk=0;p.landT=LAND_T;shake=Math.max(shake,.12);dust(p.x,gy,1,6);dust(p.x,gy,-1,6); /* 내려찍기 착지 */
    if(s.heavy){p.y=gy;strike({x:p.x-170,y:gy-90,w:340,h:100},s.dmg*2,520,new Set(),{up:-320,hs:.06,sh:.22,fromX:p.x});fx.push({x:p.x,y:gy-10,ring:1,l:.3,L:.3,r:170,c:'#ffd36a'});shake=.25}} /* 무거운 신발: 착지 충격파 */
-  p.y=gy;p.vy=0;p.gr=true}else p.gr=false;
+  p.y=gy;p.vy=0;p.gr=true;p.dkB=0}else p.gr=false;
  p.x=Math.max(34,Math.min(RW-34,p.x));
  /* 카메라: 보는 방향으로 조금 앞을 비춤 */
  cam+=(Math.max(0,Math.min(RW-W,p.x-W/2+p.f*90))-cam)*Math.min(1,dt*7);
