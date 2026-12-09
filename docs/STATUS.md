@@ -15,7 +15,7 @@ _마지막 갱신: 2026-12-08 (Claude)_
 
 ## 최근 변경
 
-- 2026-12-09: 착지 2프레임 반영 (시트 8행). 점프 후 땅에 닿으면 0.2초 동안 깊게 웅크렸다가 가드로 일어남. 공격하면 바로 끊김. 기사 색 변형 포함. 원본 `art/incoming/boxer_land_2frames_chatgpt.png`
+- 2026-12-09: 착지 2프레임 반영 (시트 8행). 점프 후 땅에 닿으면 0.2초 동안 깊게 웅크렸다가 가드로 일어남. 공격하면 바로 끊김. 기사 색 변형 포함. 원본 `art/incoming/boxer_land_2frames_v2_chatgpt.png` (비율 맞춰 다시 만든 흰 배경 버전. 첫 버전은 `boxer_land_2frames_chatgpt.png`)
 
 - 2026-12-09: 대시 3프레임 반영 (시트 7행). Dash Strike 때 크로스 그림 대신 출발 → 돌진 → 멈춤 그림. 잔상도 같은 그림. 기사 색 변형 포함. 원본 `art/incoming/boxer_dash_3frames_chatgpt.png`
 
