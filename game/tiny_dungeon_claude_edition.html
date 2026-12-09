@@ -77,7 +77,7 @@ const MOVES=[
 const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
 const SP_T=.55,SP_REL=.22,SP_GAIN=.07,SP_KILL=.1; /* 필살기: 전체 길이, 차는 순간, 타격당 게이지, 처치 보너스 */
 const WAVE_V=1050,WAVE_L=.95;   /* 필살기 참격파: 속도, 지속 시간 */
-const DASH_T=.16,DASH_V=950;      /* 대시: 짧고 빠르게 */
+const DASH_T=.36,DASH_V=760,FK_UP=-520; /* 날아차기: 길이, 앞으로 나가는 속도, 도약 속도 */
 const GRAV_UP=2300,GRAV_DN=3100,JUMP_V=-890,JUMP_CUT=.45; /* 점프: 빨리 오르고 더 빨리 떨어짐, 버튼을 일찍 떼면 낮게 */
 const RW=2600; /* 방 가로 길이 (화면 960의 약 2.7배, 카메라가 따라감) */
 const ROLL_T=.34,ROLL_V=640,ROLL_INV=.3,ROLL_CD=.5; /* 구르기: 길이, 속도, 무적 시간, 재사용 대기 */
@@ -126,8 +126,8 @@ function T(s,x,y,sz,c,al){g.font='bold '+sz+'px '+FONT;g.fillStyle=c;g.textAlign
 const CHARS=[
 {name:'격투가',slots:10,hp:5,speed:290,dmg:1,spr:1,reach:80,col:'#7c7a8a',shoe:'#d63a5a',desc:'맨손으로 싸우는 빠르고 공격적인 소녀',
   sp:{name:'Wave Kick',desc:'강한 발차기로 초승달 참격파를 날림 (게이지)'},
-ab:{name:'Dash Strike',cd:1.8,desc:'무적 돌진, 닿은 적에게 2배 피해',
-run(p){p.dash=DASH_T;p.inv=.3;p.dSet=new Set();p.atk=0;dust(p.x,p.y,-p.f,8)}}},
+ab:{name:'Flying Kick',cd:1.8,desc:'도약하며 날아차기, 2배 피해 + 멀리 날림',
+run(p){p.dash=DASH_T;p.inv=.22;p.dSet=new Set();p.atk=0;p.vy=Math.min(p.vy,FK_UP);p.gr=false;dust(p.x,p.y,-p.f,8)}}},
 {name:'기사',slots:9,hp:7,speed:240,dmg:1,spr:2,reach:80,col:'#4a7bd0',shoe:'#e8d36a',desc:'느리지만 단단함 · 전투 방식 미정 (임시 기술)',
   ab:{name:'Shockwave',cd:5,desc:'주변 적을 크게 밀치며 2배 피해',
    run(p){G.ring={x:p.x,y:p.y-30,t:0};G.en.forEach(e=>{if(Math.abs(e.x-p.x)<260&&Math.abs(e.y-p.y)<200)dmgE(e,G.stats.dmg*2,520,p.x,true)});p.inv=.5;shake=.2}}}
@@ -171,7 +171,7 @@ function sprFrame(p){
 if(p.roll>0)return 10;
  if(p.spT>0)return p.spT>SP_T-SP_REL?10:30; /* 필살기: 웅크려 모았다가(10) 뻗음(30) - 임시 그림 */
  if(p.flip>0)return 10;
- if(p.dash>0){const a=1-p.dash/DASH_T;return a<.3?28:a<.75?29:30} /* 대시 3프레임 (행 7): 출발 → 돌진 → 멈춤 */
+ if(p.dash>0){const a=1-p.dash/DASH_T;return a<.2?10:29} /* 날아차기: 웅크려 도약(10) → 몸을 뻗음(29, 임시 그림) + 다리 궤적 */
  if(p.landT>0&&p.gr&&!(p.atk>0))return p.landT>LAND_T*.45?32:33; /* 착지 2프레임 (행 8): 깊게 웅크림 → 가드로 일어남 */
 if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
  return a<.25?12:a<.7?(p.last===0?13:14):15}
@@ -193,10 +193,10 @@ function drawSpr(p){
  if(p.hurtT>0){const h=p.hurtT/.3;ox=-8*h} /* 피격 그림이 젖힘을 표현하므로 회전 대신 약한 뒤로 밀림만 */
   g.translate(ox,0);g.rotate(rot);g.imageSmoothingEnabled=true;
  const ga=(p.inv>0&&((t*20)|0)%2)?.4:1;
-if(p.dash>0){for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
+if(p.dash>0){g.rotate(-.12);for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  g.globalAlpha=ga;g.drawImage(IMG,sx,sy,FW,FH,-dw/2,-SB*SS*k,dw,dh);
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
- const kk=p.atk>0&&MOVES[p.last].kick?1-p.atk/p.atkD:-1,sk=p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
+ const kk=p.dash>0?.3+.4*(1-p.dash/DASH_T):p.atk>0&&MOVES[p.last].kick?1-p.atk/p.atkD:-1,sk=p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
   g.beginPath();g.arc(20,-70,big?110:80,-1.1+q*.6,.7+q*.5);g.stroke();g.lineWidth=big?5:3;g.strokeStyle='#fff';g.beginPath();g.arc(20,-70,big?96:68,-1+q*.6,.6+q*.5);g.stroke()}
  if(p.spT>SP_T-SP_REL){const q=(SP_T-p.spT)/SP_REL;g.globalAlpha=.4+q*.5;g.strokeStyle='#9fe0ff';g.lineWidth=4+q*4;g.beginPath();g.arc(0,-70,120-q*80,0,7);g.stroke()} /* 필살기 모으기: 기가 모이는 고리 */
@@ -321,10 +321,11 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&&p.last<CN-
  }
  p.push=Math.max(0,(p.push||0)-dt*2600);
  if(p.dash>0){
-  p.dash-=dt;p.vx=p.f*DASH_V;p.vy=0;
-  if(Math.random()<.6)dust(p.x,p.y,-p.f,1);
-  strike({x:p.x-60,y:p.y-140,w:120,h:140},s.dmg*2,520,p.dSet,{hs:.07,sh:.16,up:-260});
-  if(p.dash<=0)p.vx=p.f*s.speed; /* 대시 끝: 속도를 이어받아 자연스럽게 감속 */
+  /* 날아차기: 위로 짧게 도약하며 앞으로 날아가 참. 착지하거나 시간이 끝나면 종료 */
+  p.dash-=dt;p.vx=p.f*DASH_V;
+  if(p.gr&&p.dash<DASH_T-.1)p.dash=0;
+  strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280});
+  if(p.dash<=0)p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
  }else if(p.roll<=0&&!(p.spT>0)){
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;
   const a=(dir&&Math.sign(tv)===Math.sign(p.vx)||!p.vx)?(p.gr?ACC_G:ACC_A):(p.gr?FRIC:ACC_A);
@@ -337,8 +338,8 @@ if(p.jb>0&&p.coy>0&&p.dash<=0&&!(p.spT>0)){if(p.roll>0)p.roll=0;p.vy=JUMP_V;p.jb
   p.aj--;p.vy=JUMP_V*.9;p.jb=0;p.roll=0;p.flip=.32;if(dir){p.f=dir;p.vx=dir*s.speed}
   fx.push({x:p.x,y:p.y,ring:1,l:.2,L:.2,r:46,c:'#cfc6e8'});dust(p.x,p.y,1,4);dust(p.x,p.y,-1,4);
  }
-if(!p.gr&&p.vy<0&&!(p.flip>0)&&!any('KeyW','ArrowUp','Space'))p.vy*=Math.pow(JUMP_CUT,dt*20); /* 짧게 누르면 낮은 점프 */
- if(p.dash<=0&&!(p.spT>SP_T-SP_REL))p.vy+=(p.vy<0?GRAV_UP:GRAV_DN)*dt;
+if(!p.gr&&p.vy<0&&!(p.flip>0)&&!(p.dash>0)&&!any('KeyW','ArrowUp','Space'))p.vy*=Math.pow(JUMP_CUT,dt*20); /* 짧게 누르면 낮은 점프 */
+ if(!(p.spT>SP_T-SP_REL))p.vy+=(p.vy<0?GRAV_UP:GRAV_DN)*(p.dash>0?.75:1)*dt;
  const py=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
  if(p.landT>0)p.landT-=dt;
 const gy=ground(p,py,18,p.drop>0);
