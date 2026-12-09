@@ -891,7 +891,7 @@ function drawE(e){
   if(e.st==='wind'){R(-5,-15,4,4,'#ffe066');R(1,-15,4,4,'#ffe066')}else{R(-4,-14,2,3,'#ff5577');R(2,-14,2,3,'#ff5577')} /* 박쥐: 눈이 노랗게 빛남 */
  }
  g.restore();
- if(!e.d.boss&&e.hp<e.d.hp+3){R(e.x-28,e.y-e.d.h-12,56,6,'#2a2147');R(e.x-28,e.y-e.d.h-12,56*Math.max(0,e.hp)/(e.d.hp+3),6,'#ff7a90')}
+ if(!e.d.boss&&e.hp<e.mhp){R(e.x-28,e.y-e.d.h-12,56,6,'#2a2147');R(e.x-28,e.y-e.d.h-12,56*Math.max(0,e.hp)/e.mhp,6,'#ff7a90')} /* 체력바: 맞았을 때만, 최대 체력 기준 (예전엔 고정값 기준이라 처음부터 닳아 보였음) */
 }
 function drawGlint(){ /* 싸움을 좋아해서 눈이 반짝 */
  const it=G.intro,a=(it.t-INTRO_WALK-.15)/.6;if(a<0||a>1)return;const p=G.p,sz=Math.sin(a*Math.PI)*14,x=p.x+12,y=p.y-127;
