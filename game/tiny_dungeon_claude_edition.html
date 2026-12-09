@@ -103,12 +103,20 @@ function layoutPad(){
 addEventListener('resize',layoutPad);addEventListener('orientationchange',()=>setTimeout(layoutPad,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',layoutPad);
 layoutPad();setTimeout(layoutPad,300);
+/* 일시정지 화면: 유물 카드를 마우스/터치로 끌어 다른 칸에 놓으면 자리가 바뀜 */
+const slotAt=(x,y)=>{if(!G)return -1;for(let i=0;i<G.relics.length;i++){const q=rgRect(i);if(x>=q.x&&x<=q.x+RG.w&&y>=q.y&&y<=q.y+RG.h)return i}return -1};
+const cvPos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+cv.addEventListener('pointermove',e=>{if(!G||!G.drag)return;const[x,y]=cvPos(e),d=G.drag;if(Math.hypot(x-d.x,y-d.y)>6)d.moved=1;d.x=x;d.y=y});
+const dropRelic=e=>{if(!G||!G.drag)return;const d=G.drag;G.drag=null;if(!G.paused)return;const[x,y]=cvPos(e),j=slotAt(x,y);
+ if(d.moved&&j>=0&&j!==d.i){[G.relics[d.i],G.relics[j]]=[G.relics[j],G.relics[d.i]];recalc()}};
+cv.addEventListener('pointerup',dropRelic);cv.addEventListener('pointercancel',()=>{if(G)G.drag=null});
+cv.style.touchAction='none';
 cv.addEventListener('pointerdown',e=>{
  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,y=(e.clientY-r.top)/r.height*H;
  if(S==='title'){P[x<W/2?'Digit1':'Digit2']=1;return}
  if(S==='dead'){P[y>360?'Escape':'Enter']=1;return}
  if(G&&G.paused&&S==='play'&&!G.ui){
-  for(let i=0;i<G.relics.length;i++){const q=rgRect(i);if(x>=q.x&&x<=q.x+RG.w&&y>=q.y&&y<=q.y+RG.h){P[SLOT_KEYS[i]]=1;return}}
+  const i=slotAt(x,y);if(i>=0){G.drag={i,ox:x-rgRect(i).x,oy:y-rgRect(i).y,x,y,moved:0};G.swapSel=-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}return} /* 유물 카드를 잡아서 끌기 */
   if(y>440)P.KeyP=1;return}
  if(G&&G.ui){
   if(G.ui.mode==='replace'){
@@ -151,7 +159,7 @@ const RELICS=[
  /* ---- 2026-12-09 사용자 확정 목록으로 추가한 유물 (need: 그 캐릭터에게만 나옴) ---- */
  {id:'iron',ic:'🩹',name:'철권 붕대',tag:'fist',desc:'발차기 대신 잽·크로스 4연타, 게이지 1.5배',mod:s=>{s.iron=1;s.sgMul*=1.5}},
  {id:'counter',ic:'🎯',name:'반격 자세',desc:'적 공격을 아슬아슬하게 회피하면 다음 한 방 3배',mod:s=>{s.counter=1}},
- {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 쿨타임 없이 한 번 더',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
+ {id:'chain',ic:'🪶',name:'하피의 신발',desc:'날아차기 적중 시 반동으로 뒤로 튕겨 나고 바로 한 번 더 (같은 적에게 최대 2번)',need:c=>c.ab.name==='Flying Kick',mod:s=>{s.fkChain=1}},
  {id:'echo',ic:'🔔',name:'메아리 주먹',tag:'fist',desc:'크로스 적중 시 작은 참격파가 날아감',mod:s=>{s.echo=1}},
  {id:'heavy',ic:'🥾',name:'무거운 신발',desc:'공중 내려찍기 피해 2배 + 착지 충격파',mod:s=>{s.heavy=1}},
  {id:'grit',ic:'🔥',name:'투지',desc:'HP 1일 때 피해 2배, 필살기 게이지 2배 빨리',mod:s=>{s.grit=1}},
@@ -398,7 +406,8 @@ if(hit('KeyC','ShiftLeft','ShiftRight')&&p.rcd<=0&&p.roll<=0&&p.dash<=0&&!(p.spT
  }
  if(p.roll>0){const pr=p.roll;p.roll-=dt;if(G.c.dodge==='cart'&&pr>ROLL_T*.5&&p.roll<=ROLL_T*.5&&p.gr)dust(p.x+p.f*20,p.y,p.f,4); /* 옆돌기: 손 짚는 순간 먼지 */
  p.vx=p.f*ROLL_V*(p.roll>ROLL_T*.25?1:.5);if(p.roll<=0){p.vx=p.f*s.speed*.6;if(s.rebound){p.after=.5;popText(p.x,p.y-170,'반동','#7ef0b0')}}}
-if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){p.roll=0;p.dk=0;p.chainOK=!(p.freeFK>0);p.freeFK=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p)}
+if(hit('KeyX')&&p.cd<=0&&p.dash<=0&&!(p.spT>0)){p.roll=0;p.dk=0;const chained=p.freeFK>0;if(!chained)p.fkCount=new Map();p.freeFK=0;p.cd=G.c.ab.cd*s.cdMul;if(dir)p.f=dir;G.c.ab.run(p);
+  if(chained&&p.dSet)for(const[e,c]of p.fkCount)if(c>=2)p.dSet.add(e)} /* 하피의 신발: 같은 적은 연쇄 중 최대 2번 */
  /* 콤보: 이전 공격의 캔슬 시점(c)이 지나면 버퍼에 있던 다음 공격으로 바로 이어감 */
  const mv=MOVES[p.last],el=(p.atkD||0)-p.atk,seq=s.iron?[0,1,0,1]:[0,1,2]; /* 철권 붕대: 잽·크로스 4연타 */
  if(p.buf>0&&!p.gr&&p.atk<=0&&!(p.dk>0)&&p.dash<=0&&p.roll<=0&&!(p.spT>0)&&p.y<FL-40){ /* 공중 기본 공격: 앞으로 떨어지며 발로 내려찍기 */
@@ -422,11 +431,17 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   /* 날아차기: 위로 짧게 도약하며 앞으로 날아가 참. 착지하거나 시간이 끝나면 종료 */
   p.dash-=dt;p.vx=p.f*DASH_V;
   if(p.gr&&p.dash<DASH_T-.1)p.dash=0;
-  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain&&p.chainOK){p.chainOK=0;p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')} /* 하피의 신발 (날아차기 연쇄) */
-  if(p.dash<=0)p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
+  const before=new Set(p.dSet);
+  if(strike({x:p.f>0?p.x-10:p.x-110,y:p.y-130,w:120,h:120},s.dmg*2,760,p.dSet,{hs:.09,sh:.2,up:-280,kick:1})&&s.fkChain){ /* 하피의 신발: 맞히면 반동으로 뒤로 튕겨 나고, 같은 적 2번 전까지는 바로 다시 날아차기 */
+   const fresh=[...p.dSet].filter(e=>!before.has(e));let again=false;
+   for(const e of fresh){const c=(p.fkCount.get(e)||0)+1;p.fkCount.set(e,c);if(c<2&&!e.dead)again=true}
+   p.dash=0;p.recoilT=.28;p.vx=-p.f*460;p.vy=-620;p.gr=false;p.aj=Math.max(p.aj,1);fx.push({x:p.x+p.f*50,y:p.y-80,ring:1,l:.2,L:.2,r:50,c:'#cfc6e8'});
+   if(again){p.cd=0;p.freeFK=1.5;popText(p.x,p.y-170,'연쇄!','#7ef0b0')}}
+  if(p.dash<=0&&!(p.recoilT>0))p.vx=p.f*s.speed; /* 끝: 속도를 이어받아 자연스럽게 감속 */
  }else if(p.dk>0){ /* 내려찍기: 앞으로 비스듬히 빠르게 떨어짐, 맞히면 튕겨 오름 */
   p.vx=p.f*320;p.vy=950;
   if(strike({x:p.f>0?p.x-20:p.x-90,y:p.y-90,w:110,h:110},s.dmg*1.5*(s.heavy?2:1),480,p.dkSet,{kick:1,up:-240,hs:.07,sh:.15})&&!s.heavy){p.dk=0;p.vy=-640;p.aj=Math.max(p.aj,1)} /* 맞히면 튕겨 오름 (무거운 신발은 그대로 땅까지 내리꽂음) */
+ }else if(p.recoilT>0){p.recoilT-=dt /* 반동으로 튕겨 나는 중: 조작 잠깐 무시 */
  }else if(p.roll<=0&&!(p.spT>0)){
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;
   const a=(dir&&Math.sign(tv)===Math.sign(p.vx)||!p.vx)?(p.gr?ACC_G:ACC_A):(p.gr?FRIC:ACC_A);
@@ -719,11 +734,14 @@ if(G.cleared&&G.clearT<=0&&!G.ui)T('오른쪽 문으로 이동하세요  →',W/
  if(p.hits>=2){g.globalAlpha=Math.min(1,p.hitT*2);T(p.hits+' HIT',W-24,126,28,p.hits>=10?'#9fe0ff':'#ffd36a','right');g.globalAlpha=1} /* 연타 수 */
  if(p.cnt)T('반격 준비 ×3',20,176,14,'#ff6a8a');
  if(G.paused){shade(.8);T('일시정지',W/2,92,32,'#fff','center');
-  T(G.relics.length?'유물 두 개를 차례로 골라 자리를 바꿉니다 (깨진 거울은 오른쪽 옆 칸을 복사)':'아직 유물이 없습니다',W/2,130,15,'#b9b0e0','center');
-  G.relics.forEach((r,i)=>{const q=rgRect(i);miniCard(q.x,q.y,RG.w,RG.h,r.ic,r.name,r.desc,slotLabel(i));
+  T(G.relics.length?'유물 카드를 끌어서 다른 칸에 놓으면 자리가 바뀝니다 (깨진 거울은 오른쪽 옆 칸을 복사)':'아직 유물이 없습니다',W/2,130,15,'#b9b0e0','center');
+  const dg=G.drag&&G.drag.moved?G.drag:null,tj=dg?slotAt(dg.x,dg.y):-1;
+  G.relics.forEach((r,i)=>{const q=rgRect(i);if(dg&&dg.i===i){g.globalAlpha=.3}miniCard(q.x,q.y,RG.w,RG.h,r.ic,r.name,r.desc,slotLabel(i));g.globalAlpha=1;
+   if(tj===i&&tj!==dg.i){g.strokeStyle='#7ef0b0';g.lineWidth=4;g.strokeRect(q.x,q.y,RG.w,RG.h)}
    if(G.swapSel===i){g.strokeStyle='#ffd36a';g.lineWidth=4;g.strokeRect(q.x,q.y,RG.w,RG.h)}
    if(G.rx&&G.rx[i])T('×'+(1+G.rx[i]),q.x+8,q.y+RG.h-8,13,'#9fe0ff')});
-  T('숫자키 / 탭으로 선택   ·   P / 아래쪽 탭: 계속',W/2,470,15,'#ffd36a','center')}
+  if(dg){const r=G.relics[dg.i];g.globalAlpha=.92;miniCard(dg.x-dg.ox,dg.y-dg.oy-6,RG.w,RG.h,r.ic,r.name,r.desc,slotLabel(dg.i));g.globalAlpha=1} /* 끌고 있는 카드 */
+  T('끌어서 옮기기 (숫자키 두 번도 가능)   ·   P / 아래쪽 탭: 계속',W/2,470,15,'#ffd36a','center')}
 }
 function shade(a){g.fillStyle='rgba(10,7,20,'+a+')';g.fillRect(0,0,W,H)}
 function wrap(s,maxW,sz){g.font='bold '+sz+'px '+FONT;const out=[];let cur='';
