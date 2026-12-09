@@ -127,7 +127,7 @@ cv.addEventListener('pointerdown',e=>{
  if(G&&S==='play'&&!G.ui){const i=hudSlotAt(x,y);if(i>=0){if(G.relics[i]){G.drag={hud:1,i,x,y,sx:x,sy:y,moved:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}}else G.tip=null;return}G.tip=null}
  if(G&&G.paused&&S==='play'&&!G.ui){
   const i=slotAt(x,y);if(i>=0){G.drag={i,ox:x-rgRect(i).x,oy:y-rgRect(i).y,x,y,sx:x,sy:y,moved:0};G.swapSel=-1;try{cv.setPointerCapture(e.pointerId)}catch(_){}return} /* 유물 카드를 잡아서 끌기 */
-  if(y>440)P.KeyP=1;return}
+  if(y>440){if(x>W/2+10&&x<W/2+230)P.Escape=1;else if(x<W/2-10&&x>W/2-230)P.KeyP=1}return}
  if(G&&G.ui){
   if(G.ui.mode==='replace'){
    if(y>420){P.Escape=1}
@@ -624,6 +624,7 @@ function update(dt){
  if(G.paused){ /* 일시정지: 유물 두 개를 차례로 골라 자리 바꾸기 */
   const i=SLOT_KEYS.findIndex(k=>hit(k));
   if(i>=0&&i<G.relics.length){if(G.swapSel==null||G.swapSel<0)G.swapSel=i;else{const a=G.swapSel;[G.relics[a],G.relics[i]]=[G.relics[i],G.relics[a]];G.swapSel=-1;recalc()}}
+  if(hit('Escape')){G.paused=false;G.drag=null;G.tip=null;S='title'} /* 캐릭터 선택 화면으로 */
   return}
  if(hit('KeyZ'))G.p.buf=.2; /* 공격 입력 버퍼 (히트스톱 중에도 기억) */
  flash=Math.max(0,flash-dt);
@@ -792,7 +793,9 @@ if(G.cleared&&G.clearT<=0&&!G.ui)T('오른쪽 문으로 이동하세요  →',W/
    if(G.swapSel===i){g.strokeStyle='#ffd36a';g.lineWidth=4;g.strokeRect(q.x,q.y,RG.w,RG.h)}
    if(G.rx&&G.rx[i])T('×'+(1+G.rx[i]),q.x+8,q.y+RG.h-8,13,'#9fe0ff')});
   if(dg){const r=G.relics[dg.i];g.globalAlpha=.92;miniCard(dg.x-dg.ox,dg.y-dg.oy-6,RG.w,RG.h,r.ic,r.name,r.desc,slotLabel(dg.i));g.globalAlpha=1} /* 끌고 있는 카드 */
-  T('끌어서 옮기기 (숫자키 두 번도 가능)   ·   P / 아래쪽 탭: 계속',W/2,470,15,'#ffd36a','center')}
+  T('끌어서 옮기기 (숫자키 두 번도 가능)',W/2,436,14,'#b9b0e0','center');
+  for(const[bx,lab,c]of[[W/2-230,'계속하기 (P)','#7ef0b0'],[W/2+10,'캐릭터 선택 (Esc)','#ffd36a']]){g.fillStyle='rgba(255,255,255,.08)';g.fillRect(bx,452,220,46);g.strokeStyle=c;g.lineWidth=2;g.strokeRect(bx,452,220,46);T(lab,bx+110,482,17,c,'center')}
+  T('진행 중인 런은 사라집니다',W/2+120,516,12,'#9a90c0','center')}
 }
 function shade(a){g.fillStyle='rgba(10,7,20,'+a+')';g.fillRect(0,0,W,H)}
 function wrap(s,maxW,sz){g.font='bold '+sz+'px '+FONT;const out=[];let cur='';
