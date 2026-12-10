@@ -550,7 +550,7 @@ function updPlayer(dt){
   for(const o of shots)if(!o.ref&&!o.rk&&Math.hypot(o.x-p.x,o.y-(p.y-80))<260){o.ref=1;o.vx=Math.sign(o.x-p.x||p.f)*760;o.vy=-260;o.l=2}
  }
  if(p.spT>0){
-  const was=p.spT>SP_T-SP_REL;p.spT-=dt;p.vx*=Math.pow(.001,dt);p.vy=Math.min(p.vy,0)*.5;
+  const was=p.spT>SP_T-SP_REL;p.spT-=dt;if(G.c.sp.orb&&!was&&orbs.length&&p.spT<.05)p.spT=.05; /* 원기참: 구체가 터질 때까지 손을 내민 채 제자리 (무적, 2026-12-10 사용자 결정) */p.vx*=Math.pow(.001,dt);p.vy=Math.min(p.vy,0)*.5;
   if(was&&p.spT<=SP_T-SP_REL){sfx('spbr'); /* 필살기 파열음 (시작할 때는 기 모으는 소리 spch) */
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
    else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y,f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격이면 하나 더, 더 앞에) */
