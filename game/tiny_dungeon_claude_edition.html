@@ -111,7 +111,7 @@ const MOVES_CMA=[
  {d:.32,a:.08,b:.17,c:.15,kb:240,up:-560,hs:.07,sh:.13,lunge:260,mul:1,ext:70,kick:1,low:1},    /* 소퇴: 낮게 쓸어차서 띄움 */
  {d:.46,a:.12,b:.28,c:9,kb:850,up:-260,hs:.12,sh:.26,lunge:200,mul:2,ext:60,kick:1,both:1,fin:1} /* 선풍각: 회전 돌려차기, 앞뒤 모두 */
 ];
-const ORB_T=1.25,ORB_TICK=.07,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.25,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=0; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
+const ORB_T=1.25,ORB_TICK=.07,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.25,ORB_BD=4.5,ORB_D=210,ORB_GAP=16,ORB_Y=110,ORB_V=0; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 늘어난 구체끼리 간격(거의 같은 자리에 겹침, 2026-12-10 사용자 요청), 높이, 앞으로 흘러가는 속도 */
 const SH_T=.26,SH_V=980; /* [제안] 유수권 스킬 철산고(어깨 돌진): 길이, 속도 */
 const PARRY_WIN=.22,PARRY_V=300; /* [제안] 유수권 회피 흘려내기: 공격을 받아 흘리는 시간(회피 시작부터), 뒤로 빠지는 속도 */
 const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
@@ -560,7 +560,7 @@ function updPlayer(dt){
   const was=p.spT>SP_T-SP_REL;p.spT-=dt;if(G.c.sp.orb&&!was&&orbs.length&&p.spT<.05)p.spT=.05; /* 원기참: 구체가 터질 때까지 손을 내민 채 제자리 (무적, 2026-12-10 사용자 결정) */p.vx*=Math.pow(.001,dt);p.vy=Math.min(p.vy,0)*.5;
   if(was&&p.spT<=SP_T-SP_REL){sfx('spbr'); /* 필살기 파열음 (시작할 때는 기 모으는 소리 spch) */
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
-   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y,f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격이면 하나 더, 더 앞에) */
+   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y-(i%2?ORB_GAP*.6:0),f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격·깨진 거울로 늘어나면 거의 같은 자리에 겹쳐서) */
    else{sfx('spwv'); /* 참격파 날아가는 소리 */const mk=y=>({x:p.x+p.f*70,y,gy:p.y,f:p.f,t:0,set:new Set(),dm:4,L:WAVE_L,sc:1,ex:p.x});
     const n=Math.max(1,Math.round(s.waveN)),gap=n<=2?78:132/(n-1);for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격: 참격파 개수만큼 위아래로 나눔 */p.vx=-p.f*180}
    shake=.35;flash=.08;hs=.07;dust(p.x,p.y,-p.f,12)}
