@@ -266,7 +266,7 @@ const RELICS=[
  {id:'rebound',ic:'🤸',name:'회피 반동',desc:'회피 직후 0.5초 동안 첫 공격 2배',mod:s=>{s.rebound=1}},
  {id:'exec',ic:'💀',name:'처형',desc:'HP 25% 이하인 적은 발차기 한 방에 쓰러짐',mod:s=>{s.exec=1}},
  {id:'rival',ic:'⚔️',name:'승부욕',desc:'방에 적이 많을수록 공격력 증가 (처음 적 1마리당 +6%)',mod:s=>{s.rival=1}},
- {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 하나 더 (위아래로 두 개). 깨진 거울과 함께면 세 개',need:c=>!!c.sp,mod:s=>{s.waveN+=1}},
+ {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 하나 더 (거의 같은 자리에 겹쳐서, 유수권은 원기참 구체 +1). 깨진 거울과 함께면 세 개',need:c=>!!c.sp,mod:s=>{s.waveN+=1}},
  {id:'spin',ic:'🌪️',name:'회오리 차기',desc:'필살기가 주변 전체 회전차기로 바뀌고 포자 등 투사체를 되받아침',need:c=>!!c.sp,mod:s=>{s.spin=1}},
  {id:'ember',ic:'✨',name:'남는 기운',desc:'참격파가 지나간 자리에 잠깐 불꽃 바닥. 0.45초마다 참격파 피해의 20%. 참격파마다 따로 깔려서 겹침',need:c=>!!c.sp,mod:s=>{s.ember+=.2}},
  {id:'callus',ic:'✊',name:'전사의 굳은살',tag:'fist',desc:'주먹 유물(🥊🧣⚡🩹🔔✊🧤) 1개당 공격 속도 +10%',mod:s=>{s.callus=1}},
@@ -562,7 +562,7 @@ function updPlayer(dt){
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
    else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y-(i%2?ORB_GAP*.6:0),f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격·깨진 거울로 늘어나면 거의 같은 자리에 겹쳐서) */
    else{sfx('spwv'); /* 참격파 날아가는 소리 */const mk=y=>({x:p.x+p.f*70,y,gy:p.y,f:p.f,t:0,set:new Set(),dm:4,L:WAVE_L,sc:1,ex:p.x});
-    const n=Math.max(1,Math.round(s.waveN)),gap=n<=2?78:132/(n-1);for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격: 참격파 개수만큼 위아래로 나눔 */p.vx=-p.f*180}
+    const n=Math.max(1,Math.round(s.waveN)),gap=14; /* 늘어난 참격파는 거의 같은 자리에 겹쳐서 (2026-12-10 사용자 요청, 예전엔 위아래로 나뉨) */for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격·깨진 거울: 참격파를 살짝씩만 어긋나게 겹침 */p.vx=-p.f*180}
    shake=.35;flash=.08;hs=.07;dust(p.x,p.y,-p.f,12)}
  }
  /* 구르기: 공격 중에도 끊고 굴러서 피함. 앞쪽 대부분 무적 */
