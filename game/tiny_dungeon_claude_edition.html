@@ -16,6 +16,7 @@
 /* 개발자 테스트 메뉴 (DEV=false 로 바꾸면 버튼·메뉴 모두 사라짐) */
 #devBtn{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:calc(3px + env(safe-area-inset-left,0px));z-index:9;width:34px;height:26px;border:1px solid #5b4a94;border-radius:8px;background:rgba(42,33,71,.55);color:#efeaff;font-size:14px;padding:0;opacity:.7;touch-action:manipulation}
 @media (pointer:coarse) and (orientation:portrait){#devBtn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)}} /* 세로 모드: 게임 화면 아래 버튼 사이 가운데 */
+@media (pointer:coarse) and (orientation:landscape){#devBtn{width:42px;height:34px;font-size:17px}} /* 폰 가로 모드: 화면 맨 위 모서리는 상태바/주소창 제스처 영역이라 탭이 먹히지 않음 → 위치는 JS(placeDevBtn)가 ⏸ 버튼 바로 위로 옮김 */
 #dev{display:none;position:fixed;inset:0;z-index:10;background:rgba(10,7,20,.86);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:none;font-size:13px}
 #dev.open{display:block}
 #dev .w{max-width:900px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 40px calc(12px + env(safe-area-inset-left,0px))}
@@ -175,6 +176,14 @@ function layoutPad(){
   const bs=Math.max(40,Math.min(84,Math.floor((vw-24-3*gap-24)/4),Math.floor((room-2*gap)/2.7)));
   pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap',gap+'px');
   pad.style.setProperty('--gb',Math.max(10,Math.min(40,(room-(2.7*bs+2*gap))/2))+'px');pad.style.setProperty('--gx','12px')}
+ placeDevBtn();
+}
+function placeDevBtn(){ /* 폰 가로 모드에서 🛠 버튼을 ⏸ 버튼 바로 위에 둠 (빈 자리, 가장자리 제스처 영역 피함) */
+ const b=document.getElementById('devBtn'),pz=document.querySelector('#pad [data-k=KeyP]');if(!b)return;
+ const st=b.style;st.top=st.left=st.bottom=st.transform='';
+ if(!(matchMedia('(pointer:coarse) and (orientation:landscape)').matches&&pz))return;
+ const q=pz.getBoundingClientRect();if(!q.width)return;
+ st.left=Math.round(q.left+q.width/2-21)+'px';st.top=Math.max(8,Math.round(q.top-34-8))+'px';st.bottom='auto';st.transform='none';
 }
 addEventListener('resize',layoutPad);addEventListener('orientationchange',()=>setTimeout(layoutPad,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',layoutPad);
@@ -1256,7 +1265,7 @@ const DEV=true,DEVS={god:false,sg:false,cd:false}; /* 무적, 필살기 게이�
  const box=document.getElementById('dev'),wr=box.querySelector('.w'),btn=document.getElementById('devBtn');btn.hidden=false;
  let note='';
  const inRun=()=>G&&S!=='title';
- const say=m=>{note=m;render()};
+ let pre='';const say=m=>{note=pre+m;render()};
  const toggle=o=>{box.classList.toggle('open',o==null?!box.classList.contains('open'):o);if(box.classList.contains('open'))render();for(const k in K)K[k]=0};
  window.devOpen=()=>box.classList.contains('open');
  addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat){e.preventDefault();toggle()}else if(e.code==='Escape'&&devOpen()){e.stopImmediatePropagation();toggle(false)}},true);
@@ -1283,15 +1292,15 @@ const DEV=true,DEVS={god:false,sg:false,cd:false}; /* 무적, 필살기 게이�
    offer:()=>{G.paused=false;openOffer();toggle(false)}
  };
  box.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;
-  if(!inRun()&&b.dataset.a!=='close'){say('캐릭터를 골라 게임을 시작한 뒤에 쓸 수 있어요');return}
-  act[b.dataset.a](b.dataset.v)});
+  if(!inRun()&&!['close','vh'].includes(b.dataset.a)){const q=SEL[selI];newRun(q&&q.ci!=null?q.ci:0);pre=G.c.name+'(으)로 새 게임을 시작했어요. '} /* 캐릭터 선택 화면에서 눌러도 막지 않고, 고르고 있던 캐릭터로 바로 시작한 뒤 적용 */
+  act[b.dataset.a](b.dataset.v);pre=''});
  function statText(){const s=G.stats,p=G.p,keys=Object.keys(s);
   return 'HP '+fmtN(p.hp)+' / '+fmtN(s.maxHp)+'   골드 '+G.gold+'   방 '+G.room+'   유물 '+G.relics.length+'/'+slotsOf()+'\n'+
    keys.filter(k=>k!=='maxHp').map(k=>k+' '+(typeof s[k]==='number'?Math.round(s[k]*1000)/1000:s[k])).join('   ')}
  function render(){
   const run=inRun(),own=r=>run&&G.relics.includes(r),na=r=>run&&r.need&&!r.need(G.c);
   wr.innerHTML='<div class="top"><b>🛠 개발자 테스트 메뉴</b><button data-a="close">닫기 ✕</button></div>'+
-   '<div class="msg">'+(note||(run?'게임은 멈춰 있어요. 닫으면 이어서 진행됩니다.':'캐릭터를 골라 게임을 시작하면 쓸 수 있어요.'))+'</div>'+
+   '<div class="msg">'+(note||(run?'게임은 멈춰 있어요. 닫으면 이어서 진행됩니다.':'아직 게임 전이에요. 아래 버튼을 누르면 지금 고른 캐릭터로 바로 시작하고 적용돼요.'))+'</div>'+
    '<h3>치트</h3>'+
    '<button data-a="god" class="'+(DEVS.god?'on':'')+'">무적 '+(DEVS.god?'ON':'OFF')+'</button>'+
    '<button data-a="heal">체력 가득</button><button data-a="gold">골드 +100</button>'+'<button data-a="sg" class="'+(DEVS.sg?'on':'')+'">필살기 게이지 무한 '+(DEVS.sg?'ON':'OFF')+'</button><button data-a="cd" class="'+(DEVS.cd?'on':'')+'">스킬 쿨타임 없음 '+(DEVS.cd?'ON':'OFF')+'</button>'+'<button data-a="kill">방의 적 모두 처치</button><button data-a="offer">유물 선택지 열기</button>'+
