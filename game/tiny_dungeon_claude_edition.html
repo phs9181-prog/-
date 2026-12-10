@@ -111,7 +111,7 @@ const MOVES_CMA=[
  {d:.32,a:.08,b:.17,c:.15,kb:240,up:-560,hs:.07,sh:.13,lunge:260,mul:1,ext:70,kick:1,low:1},    /* 소퇴: 낮게 쓸어차서 띄움 */
  {d:.46,a:.12,b:.28,c:9,kb:850,up:-260,hs:.12,sh:.26,lunge:200,mul:2,ext:60,kick:1,both:1,fin:1} /* 선풍각: 회전 돌려차기, 앞뒤 모두 */
 ];
-const ORB_T=1.25,ORB_TICK=.14,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.4,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=70; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
+const ORB_T=1.25,ORB_TICK=.07,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.25,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=0; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
 const SH_T=.26,SH_V=980; /* [제안] 유수권 스킬 철산고(어깨 돌진): 길이, 속도 */
 const PARRY_WIN=.22,PARRY_V=300; /* [제안] 유수권 회피 흘려내기: 공격을 받아 흘리는 시간(회피 시작부터), 뒤로 빠지는 속도 */
 const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
@@ -329,14 +329,21 @@ if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:3
  return a<.25?12:a<.7?(p.last===0?13:14):15}
  if(!p.gr){const v=p.vy;return v<-350?8:v<-80?9:v<100?10:11}
  if(Math.abs(p.vx)>10){const k=((p.runPh||0)|0)%4;return Math.abs(p.vx)>=RUN_REF*RUN_MIN?RUN_SEQ[k]:4+k} /* 빠르면 달리기, 느리면(입장 연출 등) 걷기 */
- if(p.idleT>IDLE_WAIT){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
+ if(p.idleT>IDLE_WAIT&&G.style!=='cma'){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
  return((t*6)|0)%4; /* 서 있기: 복싱 가드 자세로 발끝 리듬 4장 */
 }
+/* 각인 외형 (2026-12-10 사용자 결정: 각인을 하면 외형도 바뀜, 유수권 = 치파오). 전용 그림이 나오기 전까지 임시로 회색 후드를 진홍색으로 바꾼 시트를 씀 */
+const RECOL={};
+function styleSheet(img,key){if(!img.complete||!img.width)return img;const k=key+(img===DSPR?'d':'s');if(RECOL[k])return RECOL[k];
+ const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);const id=x.getImageData(0,0,c.width,c.height),d=id.data;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<10)continue;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(mx-mn<30&&mx>=80&&mx<=205){const l=(r+g+b)/3;d[i]=Math.min(255,l*1.45);d[i+1]=l*.36;d[i+2]=l*.4}} /* 회색 옷(채도 낮은 중간 밝기)만 진홍색으로. 피부·붕대(밝음), 머리·윤곽선(어두움), 빨간 신발(채도 높음)은 그대로 */
+ x.putImageData(id,0,0);return RECOL[k]=c}
 function drawSpr(p){
- if(S==='dead'){const D=G.c.spr===2&&DSPR2.complete?DSPR2:DSPR,e=t-p.deadAt;let k=0;while(k<DEATH_N-1&&e>=DEATH_T[k])k++;
+ if(S==='dead'){const D=G.c.spr===2&&DSPR2.complete?DSPR2:G.style==='cma'?styleSheet(DSPR,'cma'):DSPR,e=t-p.deadAt;let k=0;while(k<DEATH_N-1&&e>=DEATH_T[k])k++;
   g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);g.imageSmoothingEnabled=true;
   g.drawImage(D,k*DW,0,DW,FH,-56*SS,-SB*SS,DW*SS,FH*SS);g.restore();return}
- const IMG=G.c.spr===2&&SPR2.complete?SPR2:SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
+ const IMG=G.c.spr===2&&SPR2.complete?SPR2:G.style==='cma'?styleSheet(SPR,'cma'):SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);
   let rot=0,ox=0;
  if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 걸을 때 몸을 살짝 앞으로 (발 기준 회전) */
@@ -807,7 +814,7 @@ function update(dt){
    for(const e of G.en){if(e.dead||e.d.boss)continue;const ey=e.d.fly?e.y-30:e.y-e.d.h/2,dx=o.x-e.x,dy=o.y-ey,dd=Math.hypot(dx,dy);if(dd>ORB_PULL)continue;
     if(e.st){e.st=null;e.acd=Math.max(e.acd,1)}e.stun=Math.max(e.stun,.15);e.vx=0;const k=Math.min(1,dt*(dd>ORB_R?5:2.5));e.x+=dx*k;if(e.d.fly)e.y+=dy*k}
    for(const q of shots)if(q.l>0&&!q.ref&&!q.rk&&!q.gw&&Math.hypot(q.x-o.x,q.y-o.y)<ORB_R+20)q.l=0; /* 투사체는 빨려 들어가 사라짐 */
-   if(o.tk<=0&&o.t<ORB_T){o.tk=ORB_TICK;strike({x:o.x-ORB_R,y:o.y-ORB_R,w:2*ORB_R,h:ORB_R*2+40},S2.dmg*ORB_TD,0,new Set(),{hs:.012,sh:.05,nosg:1,noBonus:1,fromX:o.x,chain:1})}
+   if(o.tk<=0&&o.t<ORB_T){o.tk=ORB_TICK;if(strike({x:o.x-ORB_R,y:o.y-ORB_R,w:2*ORB_R,h:ORB_R*2+40},S2.dmg*ORB_TD,0,new Set(),{hs:.001,sh:.05,nosg:1,noBonus:1,fromX:o.x,chain:1}))sfx('phit',.55)}
    if(Math.random()<.9)for(let i=0;i<2;i++){const a=rnd(0,7),r=rnd(110,190);fx.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,vx:-Math.cos(a)*r*3,vy:-Math.sin(a)*r*3,l:.28,c:i?'#7ef0c8':'#e8fff6',s:4,g:0})}
    if(o.t>=ORB_T&&!o.done){o.done=1;sfx('spbr');strike({x:o.x-ORB_BOOM,y:o.y-ORB_BOOM,w:2*ORB_BOOM,h:ORB_BOOM*2},S2.dmg*ORB_BD,1000,new Set(),{up:-520,hs:.14,sh:.4,nosg:1,fromX:o.x});shake=Math.max(shake,.4);flash=.1;
     fx.push({x:o.x,y:o.y,ring:1,l:.35,L:.35,r:ORB_BOOM,c:'#7ef0c8'});fx.push({x:o.x,y:o.y,ring:1,l:.22,L:.22,r:ORB_BOOM*.6,c:'#e8fff6'});impact(o.x,o.y,o.f,1);impact(o.x,o.y,-o.f,1);
