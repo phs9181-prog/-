@@ -1154,7 +1154,7 @@ T('Room '+G.room+'  ·  처치 '+G.kills+'  ·  골드 '+G.gold+'  ·  유물 '+
 /* ---------- 개발자 테스트 메뉴 ----------
    ` 키 또는 화면 왼쪽 위 🛠 버튼으로 열기. 열려 있는 동안 게임은 멈춤.
    출시할 때는 아래 DEV 를 false 로 바꾸면 버튼과 메뉴가 모두 사라짐. */
-const DEV=true,DEVS={god:false};
+const DEV=true,DEVS={god:false,sg:false,cd:false}; /* 무적, 필살기 게이지 무한, 스킬 쿨타임 없음 */
 (function(){
  if(!DEV)return;
  const box=document.getElementById('dev'),wr=box.querySelector('.w'),btn=document.getElementById('devBtn');btn.hidden=false;
@@ -1179,8 +1179,8 @@ const DEV=true,DEVS={god:false};
   god:()=>{DEVS.god=!DEVS.god;say('무적 '+(DEVS.god?'켜짐':'꺼짐'))},
   heal:()=>{if(S==='dead'){S='play';G.p.thud=0}G.p.hp=G.stats.maxHp;say('체력 가득')},
   gold:()=>{G.gold+=100;say('골드 +100 (지금 '+G.gold+')')},
-  sg:()=>{G.p.sg=1;say('필살기 게이지 가득')},
-  cd:()=>{G.p.cd=0;say('스킬 쿨타임 초기화')},
+  sg:()=>{DEVS.sg=!DEVS.sg;say('필살기 게이지 무한 '+(DEVS.sg?'켜짐':'꺼짐'))},
+  cd:()=>{DEVS.cd=!DEVS.cd;say('스킬 쿨타임 없음 '+(DEVS.cd?'켜짐':'꺼짐'))},
   kill:()=>{let n=0;G.en.forEach(e=>{if(!e.dead){dmgE(e,99999,0,e.x,true);n++}});say('적 '+n+'마리 처치')},
   offer:()=>{G.paused=false;openOffer();toggle(false)}
  };
@@ -1196,7 +1196,7 @@ const DEV=true,DEVS={god:false};
    '<div class="msg">'+(note||(run?'게임은 멈춰 있어요. 닫으면 이어서 진행됩니다.':'캐릭터를 골라 게임을 시작하면 쓸 수 있어요.'))+'</div>'+
    '<h3>치트</h3>'+
    '<button data-a="god" class="'+(DEVS.god?'on':'')+'">무적 '+(DEVS.god?'ON':'OFF')+'</button>'+
-   '<button data-a="heal">체력 가득</button><button data-a="gold">골드 +100</button><button data-a="sg">필살기 게이지 가득</button><button data-a="cd">스킬 쿨타임 초기화</button><button data-a="kill">방의 적 모두 처치</button><button data-a="offer">유물 선택지 열기</button>'+
+   '<button data-a="heal">체력 가득</button><button data-a="gold">골드 +100</button>'+'<button data-a="sg" class="'+(DEVS.sg?'on':'')+'">필살기 게이지 무한 '+(DEVS.sg?'ON':'OFF')+'</button><button data-a="cd" class="'+(DEVS.cd?'on':'')+'">스킬 쿨타임 없음 '+(DEVS.cd?'ON':'OFF')+'</button>'+'<button data-a="kill">방의 적 모두 처치</button><button data-a="offer">유물 선택지 열기</button>'+
    '<h3>방 이동</h3>'+
    '<input id="devRoom" type="number" min="1" max="99" inputmode="numeric" value="'+(run?G.room:1)+'"><button data-a="go">이동</button><button data-a="next">다음 방</button>'+
    '<button data-a="room" data-v="1">1</button><button data-a="room" data-v="4">4</button><button data-a="room" data-v="5">5 중간 보스</button><button data-a="room" data-v="9">9</button><button data-a="room" data-v="10">10 스테이지 보스</button><button data-a="room" data-v="11">11 (2스테이지)</button>'+
@@ -1210,6 +1210,7 @@ let last=performance.now();
 function frame(now){
  const dt=Math.min(.033,(now-last)/1000);last=now;
  if(DEV&&devOpen()){draw();for(const k in P)delete P[k];requestAnimationFrame(frame);return} /* 개발자 메뉴가 열려 있으면 멈춤 */
+ if(DEV&&G&&G.p){if(DEVS.sg)G.p.sg=1;if(DEVS.cd)G.p.cd=0} /* 개발자 메뉴: 무한 게이지·쿨타임 없음 */
  t+=dt;update(dt);draw();for(const k in P)delete P[k];
  requestAnimationFrame(frame);
 }
