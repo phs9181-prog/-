@@ -27,11 +27,12 @@ body=lp(noise(d),np.maximum(250,5000*np.exp(-t/.05)))*np.exp(-t/.12)
 tail=bp(noise(d),1500*np.exp(-t/.4)+300,1.6)*np.exp(-t/.25)*.5
 x=np.tanh((crack*1.2+boom*1.3+body*1.1+tail)*1.6)
 save('sp_burst',x,.95)
-# 참격파 날아가는 소리 (참격파 지속 0.95초): 금속성 '슁' + 멀어지며 낮아지는 회전 바람
+# 참격파 날아가는 소리 (참격파 지속 0.95초): 발사 순간 '펑' 터지는 소리 + 멀어지며 낮아지는 회전 바람 (종소리 같던 금속음은 사용자 요청으로 뺌)
 d=.95; t=T(d)
-shing=sum(a*np.sin(2*np.pi*f*t)*np.exp(-t/dc) for f,a,dc in [(2150,1,.18),(3420,.7,.12),(5230,.45,.08),(1310,.5,.25)])
-fc=3200*np.exp(-t/.35)+700
+pop=lp(noise(d),np.maximum(200,7000*np.exp(-t/.04)))*np.exp(-t/.09)
+thump=sinsw(150,45,d,.3)*np.exp(-t/.11)
+fc=2600*np.exp(-t/.35)+600
 wind=bp(noise(d),fc,1.35)*(0.75+0.25*np.sin(2*np.pi*(22-10*t/d)*t))
-we=np.minimum(1,t/.03)*np.exp(-t/.38)
-x=shing*.35*np.minimum(1,t/.004)+wind*we
-save('sp_wave',x,.85)
+we=np.minimum(1,t/.04)*np.exp(-t/.4)
+x=np.tanh((pop*1.3+thump*1.1)*1.8)*np.minimum(1,t/.002)+wind*we*.8
+save('sp_wave',x,.9)
