@@ -1256,7 +1256,7 @@ const DEV=true,DEVS={god:false,sg:false,cd:false}; /* 무적, 필살기 게이�
  const box=document.getElementById('dev'),wr=box.querySelector('.w'),btn=document.getElementById('devBtn');btn.hidden=false;
  let note='';
  const inRun=()=>G&&S!=='title';
- const say=m=>{note=m;render()};
+ let pre='';const say=m=>{note=pre+m;render()};
  const toggle=o=>{box.classList.toggle('open',o==null?!box.classList.contains('open'):o);if(box.classList.contains('open'))render();for(const k in K)K[k]=0};
  window.devOpen=()=>box.classList.contains('open');
  addEventListener('keydown',e=>{if(e.code==='Backquote'&&!e.repeat){e.preventDefault();toggle()}else if(e.code==='Escape'&&devOpen()){e.stopImmediatePropagation();toggle(false)}},true);
@@ -1283,15 +1283,15 @@ const DEV=true,DEVS={god:false,sg:false,cd:false}; /* 무적, 필살기 게이�
    offer:()=>{G.paused=false;openOffer();toggle(false)}
  };
  box.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;
-  if(!inRun()&&b.dataset.a!=='close'){say('캐릭터를 골라 게임을 시작한 뒤에 쓸 수 있어요');return}
-  act[b.dataset.a](b.dataset.v)});
+  if(!inRun()&&!['close','vh'].includes(b.dataset.a)){const q=SEL[selI];newRun(q&&q.ci!=null?q.ci:0);pre=G.c.name+'(으)로 새 게임을 시작했어요. '} /* 캐릭터 선택 화면에서 눌러도 막지 않고, 고르고 있던 캐릭터로 바로 시작한 뒤 적용 */
+  act[b.dataset.a](b.dataset.v);pre=''});
  function statText(){const s=G.stats,p=G.p,keys=Object.keys(s);
   return 'HP '+fmtN(p.hp)+' / '+fmtN(s.maxHp)+'   골드 '+G.gold+'   방 '+G.room+'   유물 '+G.relics.length+'/'+slotsOf()+'\n'+
    keys.filter(k=>k!=='maxHp').map(k=>k+' '+(typeof s[k]==='number'?Math.round(s[k]*1000)/1000:s[k])).join('   ')}
  function render(){
   const run=inRun(),own=r=>run&&G.relics.includes(r),na=r=>run&&r.need&&!r.need(G.c);
   wr.innerHTML='<div class="top"><b>🛠 개발자 테스트 메뉴</b><button data-a="close">닫기 ✕</button></div>'+
-   '<div class="msg">'+(note||(run?'게임은 멈춰 있어요. 닫으면 이어서 진행됩니다.':'캐릭터를 골라 게임을 시작하면 쓸 수 있어요.'))+'</div>'+
+   '<div class="msg">'+(note||(run?'게임은 멈춰 있어요. 닫으면 이어서 진행됩니다.':'아직 게임 전이에요. 아래 버튼을 누르면 지금 고른 캐릭터로 바로 시작하고 적용돼요.'))+'</div>'+
    '<h3>치트</h3>'+
    '<button data-a="god" class="'+(DEVS.god?'on':'')+'">무적 '+(DEVS.god?'ON':'OFF')+'</button>'+
    '<button data-a="heal">체력 가득</button><button data-a="gold">골드 +100</button>'+'<button data-a="sg" class="'+(DEVS.sg?'on':'')+'">필살기 게이지 무한 '+(DEVS.sg?'ON':'OFF')+'</button><button data-a="cd" class="'+(DEVS.cd?'on':'')+'">스킬 쿨타임 없음 '+(DEVS.cd?'ON':'OFF')+'</button>'+'<button data-a="kill">방의 적 모두 처치</button><button data-a="offer">유물 선택지 열기</button>'+
