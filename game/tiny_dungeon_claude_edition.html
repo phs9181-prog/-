@@ -43,6 +43,9 @@ html,body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-us
 canvas,#pad,#pad *{touch-action:none}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:5}
 #pad .g{display:flex;gap:12px;align-items:flex-end}
+/* 왼쪽 묶음: 회피를 이동키(◀ ▶) 위에 */
+#pad .g:first-child{display:grid;grid-template-columns:repeat(2,auto);grid-template-areas:"c c" "l r";gap:10px 12px;justify-items:center}
+#pad [data-k=ArrowLeft]{grid-area:l}#pad [data-k=ArrowRight]{grid-area:r}#pad [data-k=KeyC]{grid-area:c}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #5b4a94;background:rgba(42,33,71,.72);color:#efeaff;font:700 16px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;width:68px;height:68px;border-radius:50%;padding:0}
 #pad button.big{width:84px;height:84px;font-size:18px}
 #pad button.sm{width:44px;height:44px;font-size:14px;align-self:flex-start}
@@ -67,14 +70,18 @@ canvas,#pad,#pad *{touch-action:none}
  #pad{padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
  #pad button{background:rgba(42,33,71,.5)}
 }
-/* 가로 모드에서 게임 화면 양옆 여백이 충분하면 터치 버튼을 여백으로 옮김 (JS가 .side와 --bar, --bs를 설정) */
-#pad.side{top:0;padding:0;pointer-events:none}
-#pad.side .g{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,var(--bs));gap:10px;align-items:center;justify-items:center}
-#pad.side .g:first-child{left:max(calc(env(safe-area-inset-left,0px) + 4px),calc((var(--bar) - 2 * var(--bs) - 10px) / 2))}
-#pad.side .g:last-child{right:max(calc(env(safe-area-inset-right,0px) + 4px),calc((var(--bar) - 2 * var(--bs) - 10px) / 2));grid-template-areas:"p v" "c x" "u z"}
-#pad.side button,#pad.side button.big,#pad.side button.sm{width:var(--bs);height:var(--bs);font-size:15px;align-self:center;background:rgba(42,33,71,.45)}
-#pad.side button.sm{width:calc(var(--bs) * .7);height:calc(var(--bs) * .7)}
-#pad.side [data-k=KeyP]{grid-area:p}#pad.side [data-k=KeyX]{grid-area:x}#pad.side [data-k=ArrowUp]{grid-area:u}#pad.side [data-k=KeyZ]{grid-area:z}#pad.side [data-k=KeyC]{grid-area:c}#pad.side [data-k=KeyV]{grid-area:v}
+/* 가로 모드에서 게임 화면 양옆 여백이 충분하면(.side), 세로 모드에서는 게임 화면 아래 공간에(.port) 버튼을 2열 격자로 배치 (JS가 --bs, --gx 설정)
+ 왼쪽: 회피 / ◀ ▶   오른쪽: ⏸ / 스킬 필살 / 점프 공격 */
+#pad.side,#pad.port{top:0;padding:0;pointer-events:none}
+#pad.side .g,#pad.port .g{position:fixed;bottom:calc(var(--gb,12px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,var(--bs));gap:var(--gap,10px);align-items:center;justify-items:center}
+#pad.side .g:first-child,#pad.port .g:first-child{left:max(calc(env(safe-area-inset-left,0px) + 4px),var(--gx));grid-template-areas:"c c" "l r"}
+#pad.side .g:last-child,#pad.port .g:last-child{right:max(calc(env(safe-area-inset-right,0px) + 4px),var(--gx));grid-template-areas:"p p" "x v" "u z"}
+#pad.side button,#pad.side button.big,#pad.side button.sm,#pad.port button,#pad.port button.big,#pad.port button.sm{width:var(--bs);height:var(--bs);font-size:15px;align-self:center;background:rgba(42,33,71,.45)}
+#pad.port button,#pad.port button.big{font-size:17px;background:rgba(42,33,71,.72)}
+#pad.side button.sm,#pad.port button.sm{width:calc(var(--bs) * .7);height:calc(var(--bs) * .7)}
+#pad.side [data-k=KeyP],#pad.port [data-k=KeyP]{grid-area:p}#pad.side [data-k=KeyX],#pad.port [data-k=KeyX]{grid-area:x}#pad.side [data-k=ArrowUp],#pad.port [data-k=ArrowUp]{grid-area:u}#pad.side [data-k=KeyZ],#pad.port [data-k=KeyZ]{grid-area:z}#pad.side [data-k=KeyV],#pad.port [data-k=KeyV]{grid-area:v}
+/* 세로 모드(휴대폰): 게임 화면을 위로 붙이고 아래 남는 공간을 버튼 자리로 */
+@media (pointer:coarse) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}}
 </style>
 </head>
 <body>
@@ -83,8 +90,8 @@ canvas,#pad,#pad *{touch-action:none}
 <button id="devBtn" title="개발자 메뉴 (` 키)" hidden>🛠</button>
 <div id="dev"><div class="w"></div></div>
 <div id="pad">
- <div class="g"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
- <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="KeyC">회피</button><button data-k="ArrowUp">점프</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
+ <div class="g"><button data-k="KeyC">회피</button><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
+ <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="ArrowUp">점프</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
 </div>
 <script>
 const W=960,H=540,FL=470,ATK=.32;
@@ -104,7 +111,8 @@ const RW=2600; /* 방 가로 길이 (화면 960의 약 2.7배, 카메라가 따�
 const ROLL_T=.34,ROLL_V=640,ROLL_INV=.36,ROLL_CD=.5; /* 회피: 길이, 속도, 무적 시간(회피 내내 + 조금), 재사용 대기 */
 const ACC_G=5600,ACC_A=3000,FRIC=5600; /* 가속/감속 (px/s²): 거의 즉시 최고 속도(약 0.07초), 멈출 때도 짧게 미끄러짐 */
 const RUN_MUL=1.38; /* 기본 이동 = 달리기: 캐릭터 표의 speed에 곱함 (격투가 290→400, 기사 240→331) */
-const RUN_FPS=15,RUN_REF=400,RUN_LEAN=.07; /* 달리기 애니메이션: 속도 RUN_REF일 때 초당 장수(속도에 비례), 몸 앞으로 기울기(라디안) - 진짜 달리기 그림이 나오기 전까지 걷기 4장을 빠르게 재생 */
+const RUN_FPS=12,RUN_REF=400,RUN_LEAN=.07; /* 달리기 애니메이션: 속도 RUN_REF일 때 초당 장수(속도에 비례), 걷기 그림일 때 몸 앞으로 기울기(라디안) */
+let RUN_SEQ=[29,29,30,30],RUN_OY=[0,-12,0,-12],RUN_MIN=.6; /* 진짜 달리기 (임시 조합, 달리기 그림 나오기 전까지): 몸을 앞으로 숙인 대시 그림 2장(29 무릎 올림, 30 내딛기)을 번갈아 쓰고, 사이사이 몸을 띄워 두 발이 땅에서 뜨는 순간을 만듦. 각 장의 위아래 위치, 이 비율 이상 속도부터 달리기 (느리면 걷기) */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const K={},P={};
 addEventListener('keydown',e=>{if(!e.repeat){K[e.code]=1;P[e.code]=1}if(/^(Space|Arrow)/.test(e.code))e.preventDefault()});
@@ -142,9 +150,18 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());
 function layoutPad(){
  const pad=document.getElementById('pad'),r=cv.getBoundingClientRect(),bar=r.left;
- const side=matchMedia('(orientation:landscape)').matches&&bar>=110;
- pad.classList.toggle('side',side);
- if(side){pad.style.setProperty('--bar',bar+'px');pad.style.setProperty('--bs',Math.max(46,Math.min(68,Math.floor((bar-26)/2)))+'px')}
+ const vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight;
+ const land=matchMedia('(orientation:landscape)').matches,side=land&&bar>=110;
+ const port=!land&&matchMedia('(pointer:coarse)').matches;
+ pad.classList.toggle('side',side);pad.classList.toggle('port',port);
+ if(side){const bs=Math.max(46,Math.min(68,Math.floor((bar-26)/2),Math.floor((vh-60)/3.7)));
+  pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap','10px');pad.style.setProperty('--gb','12px');
+  pad.style.setProperty('--gx',Math.max(4,(bar-2*bs-10)/2)+'px')}
+ else if(port){ /* 화면 폭(양쪽 2열씩)과 게임 화면 아래 남은 높이(오른쪽 3줄) 둘 다에 맞는 크기 */
+  const gap=Math.max(8,Math.min(16,Math.floor(vw*.03))),room=vh-r.bottom-16;
+  const bs=Math.max(40,Math.min(84,Math.floor((vw-24-3*gap-24)/4),Math.floor((room-2*gap)/2.7)));
+  pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap',gap+'px');
+  pad.style.setProperty('--gb',Math.max(10,Math.min(40,(room-(2.7*bs+2*gap))/2))+'px');pad.style.setProperty('--gx','12px')}
 }
 addEventListener('resize',layoutPad);addEventListener('orientationchange',()=>setTimeout(layoutPad,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',layoutPad);
@@ -287,7 +304,7 @@ if(p.roll>0)return G.c.dodge==='cart'?29:10; /* 회피: 격투가는 옆돌기(�
 if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
  return a<.25?12:a<.7?(p.last===0?13:14):15}
  if(!p.gr){const v=p.vy;return v<-350?8:v<-80?9:v<100?10:11}
- if(Math.abs(p.vx)>10)return 4+((p.runPh||0)|0)%4; /* 달리기(임시: 걷기 4장을 속도에 맞춰 빠르게) */
+ if(Math.abs(p.vx)>10){const k=((p.runPh||0)|0)%4;return Math.abs(p.vx)>=RUN_REF*RUN_MIN?RUN_SEQ[k]:4+k} /* 빠르면 달리기, 느리면(입장 연출 등) 걷기 */
  if(p.idleT>IDLE_WAIT){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
  return((t*6)|0)%4; /* 서 있기: 복싱 가드 자세로 발끝 리듬 4장 */
 }
@@ -298,7 +315,8 @@ function drawSpr(p){
  const IMG=G.c.spr===2&&SPR2.complete?SPR2:SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);
   let rot=0,ox=0;
- if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 달릴 때 몸을 살짝 앞으로 (발 기준 회전) */
+ if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 걸을 때 몸을 살짝 앞으로 (발 기준 회전) */
+ if(p.gr&&Math.abs(p.vx)>=RUN_REF*RUN_MIN&&!(p.atk>0)&&!(p.dash>0)&&!(p.roll>0)&&!(p.landT>0)&&!(p.hurtT>0)){const k=((p.runPh||0)|0)%4;g.translate(0,RUN_OY[k])} /* 달리기: 공중 장면은 몸이 떠오름 */
  if(p.dk>0){g.translate(0,-70);g.rotate(-.95);g.translate(0,70)} /* 내려찍기: 몸 뻗은 그림을 뒤로 젖혀 발이 앞아래로 (임시) */
  if(p.spinT>0)g.scale(Math.cos((.32-p.spinT)*40),1); /* 회오리 차기: 좌우로 빙글 */
  if(p.flip>0&&!(p.roll>0)&&!(p.spT>0)&&!(p.dk>0)){const a=1-p.flip/.32;g.translate(0,-62);g.rotate(a*Math.PI*2);g.translate(0,62)} /* 2단 점프: 한 바퀴 회전 */
@@ -549,7 +567,8 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;
   const a=(dir&&Math.sign(tv)===Math.sign(p.vx)||!p.vx)?(p.gr?ACC_G:ACC_A):(p.gr?FRIC:ACC_A);
   p.vx+=Math.max(-a*dt,Math.min(a*dt,tv-p.vx));
-  p.runPh=(p.runPh||0)+dt*RUN_FPS*Math.min(1.3,Math.abs(p.vx)/RUN_REF);
+  {const k0=(p.runPh||0)|0;p.runPh=(p.runPh||0)+dt*RUN_FPS*Math.min(1.3,Math.abs(p.vx)/RUN_REF);const k1=p.runPh|0;
+   if(k1!==k0&&k1%2===0&&p.gr&&Math.abs(p.vx)>=RUN_REF*RUN_MIN)dust(p.x-p.f*20,p.y,-p.f,2)} /* 달리다 발이 땅에 닿을 때 작은 먼지 */
   if(dir&&p.atk<=0){if(p.gr&&p.f!==dir&&Math.abs(p.vx)>120)dust(p.x,p.y,-dir,3);p.f=dir}
  }
 if(hit('KeyW','ArrowUp','Space')){if(any('KeyS','ArrowDown')&&p.gr&&p.y<FL){p.drop=.25;p.gr=false;p.coy=0;p.y+=2}else p.jb=.12} /* ↓+점프: 발판 아래로 내려감 */
