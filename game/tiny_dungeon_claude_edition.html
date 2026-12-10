@@ -83,6 +83,7 @@ const GRAV_UP=2300,GRAV_DN=3100,JUMP_V=-890,JUMP_CUT=.45; /* 점프: 빨리 오�
 const RW=2600; /* 방 가로 길이 (화면 960의 약 2.7배, 카메라가 따라감) */
 const ROLL_T=.34,ROLL_V=640,ROLL_INV=.36,ROLL_CD=.5; /* 회피: 길이, 속도, 무적 시간(회피 내내 + 조금), 재사용 대기 */
 const ACC_G=5600,ACC_A=3000,FRIC=5600; /* 가속/감속 (px/s²): 거의 즉시 최고 속도(약 0.07초), 멈출 때도 짧게 미끄러짐 */
+const RUN_MUL=1.38; /* 기본 이동 = 달리기: 캐릭터 표의 speed에 곱함 (격투가 290→400, 기사 240→331) */
 const RUN_FPS=15,RUN_REF=400,RUN_LEAN=.07; /* 달리기 애니메이션: 속도 RUN_REF일 때 초당 장수(속도에 비례), 몸 앞으로 기울기(라디안) - 진짜 달리기 그림이 나오기 전까지 걷기 4장을 빠르게 재생 */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const K={},P={};
@@ -155,11 +156,11 @@ function T(s,x,y,sz,c,al){g.font='bold '+sz+'px '+FONT;g.fillStyle=c;g.textAlign
 
 /* ---------- 데이터 테이블: 캐릭터 / 유물 / 몬스터 (추가는 여기에 한 줄) ---------- */
 const CHARS=[
-{name:'격투가',dodge:'cart',slots:10,hp:5,speed:400,dmg:1,spr:1,reach:80,col:'#7c7a8a',shoe:'#d63a5a',desc:'맨손으로 싸우는 빠르고 공격적인 소녀',
+{name:'격투가',dodge:'cart',slots:10,hp:5,speed:290,dmg:1,spr:1,reach:80,col:'#7c7a8a',shoe:'#d63a5a',desc:'맨손으로 싸우는 빠르고 공격적인 소녀',
   sp:{name:'Wave Kick',desc:'강한 발차기로 초승달 참격파를 날림 (게이지)'},
 ab:{name:'Flying Kick',cd:1.8,desc:'도약하며 날아차기, 2배 피해 + 멀리 날림',
 run(p){p.dash=DASH_T;p.fkExt=0;p.inv=.22;p.dSet=new Set();p.atk=0;p.vy=Math.min(p.vy,FK_UP);p.gr=false;dust(p.x,p.y,-p.f,8)}}},
-{name:'기사',slots:9,hp:7,speed:330,dmg:1,spr:2,reach:80,col:'#4a7bd0',shoe:'#e8d36a',desc:'느리지만 단단함 · 전투 방식 미정 (임시 기술)',
+{name:'기사',slots:9,hp:7,speed:240,dmg:1,spr:2,reach:80,col:'#4a7bd0',shoe:'#e8d36a',desc:'느리지만 단단함 · 전투 방식 미정 (임시 기술)',
   ab:{name:'Shockwave',cd:5,desc:'주변 적을 크게 밀치며 2배 피해',
    run(p){G.ring={x:p.x,y:p.y-30,t:0};G.en.forEach(e=>{if(Math.abs(e.x-p.x)<260&&Math.abs(e.y-p.y)<200)dmgE(e,G.stats.dmg*2,520,p.x,true)});p.inv=.5;shake=.2}}}
 ];
@@ -313,7 +314,7 @@ function updIntro(dt){
 function mirrorTargets(){const R=G.relics,x=R.map(()=>0);
  R.forEach((r,i)=>{if(!r.mirror)return;const j=i+1<R.length&&!R[i+1].mirror?i+1:(i>0&&!R[i-1].mirror?i-1:-1);if(j>=0)x[j]++});return x}
 function recalc(){
- const s={maxHp:G.c.hp,speed:G.c.speed,dmg:G.c.dmg,reach:G.c.reach||124,cdMul:1,sgMul:1,aspd:1,waveN:1,fkChain:0,ember:0};
+ const s={maxHp:G.c.hp,speed:G.c.speed*RUN_MUL,dmg:G.c.dmg,reach:G.c.reach||124,cdMul:1,sgMul:1,aspd:1,waveN:1,fkChain:0,ember:0};
  const R=G.relics,medal=R.some(r=>r.id==='medal'),x=mirrorTargets();G.rx=x;
  R.forEach((r,i)=>{if(!r.mod)return;const b={...s};r.mod(s);const k=(1+x[i])*(medal&&r.id!=='medal'?1.5:1);
   for(const key in s)if(typeof b[key]==='number'&&s[key]!==b[key])s[key]=b[key]+(s[key]-b[key])*k});
@@ -1074,7 +1075,7 @@ function drawTitle(){
  /* 왼쪽 */
  const jx=selShake>0?Math.sin(t*80)*selShake*14:0;
  T(s.name,44+jx,112,44,'#ffd36a');T(s.cls,44,138,13,'#cdb4ff');
- if(c)T('♥ '+fmtN(c.hp)+'     ▣ 유물 슬롯 '+(c.slots||9)+'     » 속도 '+c.speed,44,166,15,'#efeaff');else T('♥ ?     ▣ ?     » ?',44,166,15,'#8a82a8');
+ if(c)T('♥ '+fmtN(c.hp)+'     ▣ 유물 슬롯 '+(c.slots||9)+'     » 속도 '+Math.round(c.speed*RUN_MUL),44,166,15,'#efeaff');else T('♥ ?     ▣ ?     » ?',44,166,15,'#8a82a8');
  R(44,180,340,1,'rgba(255,255,255,.2)');
  wrap(s.story,340,14).slice(0,5).forEach((ln,i)=>T(ln,44,204+i*21,14,'#e2dcf0'));
  T('소지품',44,316,14,'#ffd36a');
