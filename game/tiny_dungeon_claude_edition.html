@@ -25,6 +25,9 @@ html,body{touch-action:none;overscroll-behavior:none;user-select:none;-webkit-us
 canvas,#pad,#pad *{touch-action:none}
 #pad{display:none;position:fixed;left:0;right:0;bottom:0;padding:0 14px calc(14px + env(safe-area-inset-bottom,0px));justify-content:space-between;align-items:flex-end;pointer-events:none;z-index:5}
 #pad .g{display:flex;gap:12px;align-items:flex-end}
+/* 왼쪽 묶음: 회피를 이동키(◀ ▶) 위에 */
+#pad .g:first-child{display:grid;grid-template-columns:repeat(2,auto);grid-template-areas:"c c" "l r";gap:10px 12px;justify-items:center}
+#pad [data-k=ArrowLeft]{grid-area:l}#pad [data-k=ArrowRight]{grid-area:r}#pad [data-k=KeyC]{grid-area:c}
 #pad button{pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border:2px solid #5b4a94;background:rgba(42,33,71,.72);color:#efeaff;font:700 16px system-ui,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;width:68px;height:68px;border-radius:50%;padding:0}
 #pad button.big{width:84px;height:84px;font-size:18px}
 #pad button.sm{width:44px;height:44px;font-size:14px;align-self:flex-start}
@@ -49,22 +52,26 @@ canvas,#pad,#pad *{touch-action:none}
  #pad{padding:0 calc(10px + env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) calc(10px + env(safe-area-inset-left,0px))}
  #pad button{background:rgba(42,33,71,.5)}
 }
-/* 가로 모드에서 게임 화면 양옆 여백이 충분하면 터치 버튼을 여백으로 옮김 (JS가 .side와 --bar, --bs를 설정) */
-#pad.side{top:0;padding:0;pointer-events:none}
-#pad.side .g{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,var(--bs));gap:10px;align-items:center;justify-items:center}
-#pad.side .g:first-child{left:max(calc(env(safe-area-inset-left,0px) + 4px),calc((var(--bar) - 2 * var(--bs) - 10px) / 2))}
-#pad.side .g:last-child{right:max(calc(env(safe-area-inset-right,0px) + 4px),calc((var(--bar) - 2 * var(--bs) - 10px) / 2));grid-template-areas:"p v" "c x" "u z"}
-#pad.side button,#pad.side button.big,#pad.side button.sm{width:var(--bs);height:var(--bs);font-size:15px;align-self:center;background:rgba(42,33,71,.45)}
-#pad.side button.sm{width:calc(var(--bs) * .7);height:calc(var(--bs) * .7)}
-#pad.side [data-k=KeyP]{grid-area:p}#pad.side [data-k=KeyX]{grid-area:x}#pad.side [data-k=ArrowUp]{grid-area:u}#pad.side [data-k=KeyZ]{grid-area:z}#pad.side [data-k=KeyC]{grid-area:c}#pad.side [data-k=KeyV]{grid-area:v}
+/* 가로 모드에서 게임 화면 양옆 여백이 충분하면(.side), 세로 모드에서는 게임 화면 아래 공간에(.port) 버튼을 2열 격자로 배치 (JS가 --bs, --gx 설정)
+ 왼쪽: 회피 / ◀ ▶   오른쪽: ⏸ / 스킬 필살 / 점프 공격 */
+#pad.side,#pad.port{top:0;padding:0;pointer-events:none}
+#pad.side .g,#pad.port .g{position:fixed;bottom:calc(var(--gb,12px) + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(2,var(--bs));gap:var(--gap,10px);align-items:center;justify-items:center}
+#pad.side .g:first-child,#pad.port .g:first-child{left:max(calc(env(safe-area-inset-left,0px) + 4px),var(--gx));grid-template-areas:"c c" "l r"}
+#pad.side .g:last-child,#pad.port .g:last-child{right:max(calc(env(safe-area-inset-right,0px) + 4px),var(--gx));grid-template-areas:"p p" "x v" "u z"}
+#pad.side button,#pad.side button.big,#pad.side button.sm,#pad.port button,#pad.port button.big,#pad.port button.sm{width:var(--bs);height:var(--bs);font-size:15px;align-self:center;background:rgba(42,33,71,.45)}
+#pad.port button,#pad.port button.big{font-size:17px;background:rgba(42,33,71,.72)}
+#pad.side button.sm,#pad.port button.sm{width:calc(var(--bs) * .7);height:calc(var(--bs) * .7)}
+#pad.side [data-k=KeyP],#pad.port [data-k=KeyP]{grid-area:p}#pad.side [data-k=KeyX],#pad.port [data-k=KeyX]{grid-area:x}#pad.side [data-k=ArrowUp],#pad.port [data-k=ArrowUp]{grid-area:u}#pad.side [data-k=KeyZ],#pad.port [data-k=KeyZ]{grid-area:z}#pad.side [data-k=KeyV],#pad.port [data-k=KeyV]{grid-area:v}
+/* 세로 모드(휴대폰): 게임 화면을 위로 붙이고 아래 남는 공간을 버튼 자리로 */
+@media (pointer:coarse) and (orientation:portrait){body{justify-content:flex-start;padding-top:8px}}
 </style>
 </head>
 <body>
 <canvas id="c" width="960" height="540"></canvas>
 <p>A/D 또는 ←/→ 이동 · W/Space/↑ 점프 (↓+점프 또는 ↓+회피: 발판 아래로) · Z 공격(3연타 콤보)· 공중에서 한 번 더 점프 · C/Shift 회피(격투가: 옆돌기) · X 스킬 · V 필살기(게이지) · P 일시정지</p>
 <div id="pad">
- <div class="g"><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
- <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="KeyC">회피</button><button data-k="ArrowUp">점프</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
+ <div class="g"><button data-k="KeyC">회피</button><button data-k="ArrowLeft">◀</button><button data-k="ArrowRight">▶</button></div>
+ <div class="g"><button class="sm" data-k="KeyP">⏸</button><button data-k="ArrowUp">점프</button><button data-k="KeyX">스킬</button><button data-k="KeyV">필살</button><button class="big" data-k="KeyZ">공격</button></div>
 </div>
 <script>
 const W=960,H=540,FL=470,ATK=.32;
@@ -104,9 +111,18 @@ document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 addEventListener('contextmenu',e=>e.preventDefault());
 function layoutPad(){
  const pad=document.getElementById('pad'),r=cv.getBoundingClientRect(),bar=r.left;
- const side=matchMedia('(orientation:landscape)').matches&&bar>=110;
- pad.classList.toggle('side',side);
- if(side){pad.style.setProperty('--bar',bar+'px');pad.style.setProperty('--bs',Math.max(46,Math.min(68,Math.floor((bar-26)/2)))+'px')}
+ const vw=innerWidth,vh=window.visualViewport?visualViewport.height:innerHeight;
+ const land=matchMedia('(orientation:landscape)').matches,side=land&&bar>=110;
+ const port=!land&&matchMedia('(pointer:coarse)').matches;
+ pad.classList.toggle('side',side);pad.classList.toggle('port',port);
+ if(side){const bs=Math.max(46,Math.min(68,Math.floor((bar-26)/2),Math.floor((vh-60)/3.7)));
+  pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap','10px');pad.style.setProperty('--gb','12px');
+  pad.style.setProperty('--gx',Math.max(4,(bar-2*bs-10)/2)+'px')}
+ else if(port){ /* 화면 폭(양쪽 2열씩)과 게임 화면 아래 남은 높이(오른쪽 3줄) 둘 다에 맞는 크기 */
+  const gap=Math.max(8,Math.min(16,Math.floor(vw*.03))),room=vh-r.bottom-16;
+  const bs=Math.max(40,Math.min(84,Math.floor((vw-24-3*gap-24)/4),Math.floor((room-2*gap)/2.7)));
+  pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap',gap+'px');
+  pad.style.setProperty('--gb',Math.max(10,Math.min(40,(room-(2.7*bs+2*gap))/2))+'px');pad.style.setProperty('--gx','12px')}
 }
 addEventListener('resize',layoutPad);addEventListener('orientationchange',()=>setTimeout(layoutPad,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',layoutPad);
