@@ -26,14 +26,16 @@ d=.22; t=T(d); e=(t/d)**1.8
 x=bp(noise(d),3500+5000*(t/d)**1.5,1.5)*e
 x+=.15*sinsw(1800,3600,d,1.4)*e  # 살짝 올라가는 음색
 save('sp_charge',x,.7)
-# 발사: 굵고 낮게 '콰우' 터지는 불꽃 (4차, 사용자 요청: 더 굵직하고 낮게) - 낮은 폭발 바람 + 깊은 쿵 + 작은 불티
-d=.7; t=T(d)
-blast=lp(noise(d),np.maximum(180,2200*np.exp(-t/.09)))*np.minimum(1,t/.006)*np.exp(-t/.18)
-whump=sinsw(90,32,d,.35)*np.exp(-t/.16)
-sub=sinsw(55,28,d,.5)*np.exp(-t/.25)*np.minimum(1,t/.01)
-cr=lp(crackle(d,500,.004,2500,np.exp(-t/.12)),3000)
-x=np.tanh((blast*1.6+whump*1.4+sub*.9)*1.7)+cr*.25
-save('sp_burst',x,.95)
+# 발사: 묵직하게 '쿠웅' 터지는 불꽃 (5차, 사용자 요청: 굵고 낮게 → 더 묵직하게)
+# 폰 스피커에서도 무게가 느껴지게 낮은 쿵을 일그러뜨려 배음(100~300Hz)을 만들고, 꼬리를 길게 끌어 울림을 남김
+d=.95; t=T(d)
+hit=lp(noise(d),4000)*np.exp(-t/.006)                      # 맞는 순간 '탁'
+whump=np.tanh(sinsw(85,34,d,.3)*3.5)*np.exp(-t/.22)        # 일그러진 깊은 쿵 (배음 풍부)
+sub=sinsw(50,26,d,.5)*np.exp(-t/.35)*np.minimum(1,t/.01)   # 아주 낮은 울림
+blast=lp(noise(d),np.maximum(150,1800*np.exp(-t/.1)))*np.minimum(1,t/.006)*np.exp(-t/.22)
+rumble=lp(noise(d),220)*np.minimum(1,t/.05)*np.exp(-t/.4)*1.5  # 길게 남는 우르릉
+x=np.tanh((hit*.6+whump*1.3+sub*1.0+blast*1.3+rumble)*1.6)
+save('sp_burst',x,.97)
 # 날아가는 소리: 불꽃이 활활 타며 멀어짐 (낮은 불꽃 소리 일렁임 + 불티, 점점 어두워지고 작아짐)
 d=.95; t=T(d)
 roar=lp(noise(d),1400*np.exp(-t/.6)+350)*flicker(d,28,.55)
