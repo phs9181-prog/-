@@ -329,14 +329,21 @@ if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:3
  return a<.25?12:a<.7?(p.last===0?13:14):15}
  if(!p.gr){const v=p.vy;return v<-350?8:v<-80?9:v<100?10:11}
  if(Math.abs(p.vx)>10){const k=((p.runPh||0)|0)%4;return Math.abs(p.vx)>=RUN_REF*RUN_MIN?RUN_SEQ[k]:4+k} /* 빠르면 달리기, 느리면(입장 연출 등) 걷기 */
- if(p.idleT>IDLE_WAIT){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
+ if(p.idleT>IDLE_WAIT&&G.style!=='cma'){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
  return((t*6)|0)%4; /* 서 있기: 복싱 가드 자세로 발끝 리듬 4장 */
 }
+/* 각인 외형 (2026-12-10 사용자 결정: 각인을 하면 외형도 바뀜, 유수권 = 치파오). 전용 그림이 나오기 전까지 임시로 회색 후드를 진홍색으로 바꾼 시트를 씀 */
+const RECOL={};
+function styleSheet(img,key){if(!img.complete||!img.width)return img;const k=key+(img===DSPR?'d':'s');if(RECOL[k])return RECOL[k];
+ const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const x=c.getContext('2d');x.drawImage(img,0,0);const id=x.getImageData(0,0,c.width,c.height),d=id.data;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<10)continue;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(mx-mn<30&&mx>=80&&mx<=205){const l=(r+g+b)/3;d[i]=Math.min(255,l*1.45);d[i+1]=l*.36;d[i+2]=l*.4}} /* 회색 옷(채도 낮은 중간 밝기)만 진홍색으로. 피부·붕대(밝음), 머리·윤곽선(어두움), 빨간 신발(채도 높음)은 그대로 */
+ x.putImageData(id,0,0);return RECOL[k]=c}
 function drawSpr(p){
- if(S==='dead'){const D=G.c.spr===2&&DSPR2.complete?DSPR2:DSPR,e=t-p.deadAt;let k=0;while(k<DEATH_N-1&&e>=DEATH_T[k])k++;
+ if(S==='dead'){const D=G.c.spr===2&&DSPR2.complete?DSPR2:G.style==='cma'?styleSheet(DSPR,'cma'):DSPR,e=t-p.deadAt;let k=0;while(k<DEATH_N-1&&e>=DEATH_T[k])k++;
   g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);g.imageSmoothingEnabled=true;
   g.drawImage(D,k*DW,0,DW,FH,-56*SS,-SB*SS,DW*SS,FH*SS);g.restore();return}
- const IMG=G.c.spr===2&&SPR2.complete?SPR2:SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
+ const IMG=G.c.spr===2&&SPR2.complete?SPR2:G.style==='cma'?styleSheet(SPR,'cma'):SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);
   let rot=0,ox=0;
  if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 걸을 때 몸을 살짝 앞으로 (발 기준 회전) */
