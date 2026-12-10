@@ -82,7 +82,8 @@ const DASH_T=.36,DASH_V=760,FK_UP=-520; /* 날아차기: 길이, 앞으로 나�
 const GRAV_UP=2300,GRAV_DN=3100,JUMP_V=-890,JUMP_CUT=.45; /* 점프: 빨리 오르고 더 빨리 떨어짐, 버튼을 일찍 떼면 낮게 */
 const RW=2600; /* 방 가로 길이 (화면 960의 약 2.7배, 카메라가 따라감) */
 const ROLL_T=.34,ROLL_V=640,ROLL_INV=.36,ROLL_CD=.5; /* 회피: 길이, 속도, 무적 시간(회피 내내 + 조금), 재사용 대기 */
-const ACC_G=4200,ACC_A=2600,FRIC=5200; /* 가속/감속 (px/s²): 거의 즉시 최고 속도, 멈출 때도 짧게 미끄러짐 */
+const ACC_G=5600,ACC_A=3000,FRIC=5600; /* 가속/감속 (px/s²): 거의 즉시 최고 속도(약 0.07초), 멈출 때도 짧게 미끄러짐 */
+const RUN_FPS=15,RUN_REF=400,RUN_LEAN=.07; /* 달리기 애니메이션: 속도 RUN_REF일 때 초당 장수(속도에 비례), 몸 앞으로 기울기(라디안) - 진짜 달리기 그림이 나오기 전까지 걷기 4장을 빠르게 재생 */
 const cv=document.getElementById('c'),g=cv.getContext('2d');
 const K={},P={};
 addEventListener('keydown',e=>{if(!e.repeat){K[e.code]=1;P[e.code]=1}if(/^(Space|Arrow)/.test(e.code))e.preventDefault()});
@@ -154,11 +155,11 @@ function T(s,x,y,sz,c,al){g.font='bold '+sz+'px '+FONT;g.fillStyle=c;g.textAlign
 
 /* ---------- 데이터 테이블: 캐릭터 / 유물 / 몬스터 (추가는 여기에 한 줄) ---------- */
 const CHARS=[
-{name:'격투가',dodge:'cart',slots:10,hp:5,speed:290,dmg:1,spr:1,reach:80,col:'#7c7a8a',shoe:'#d63a5a',desc:'맨손으로 싸우는 빠르고 공격적인 소녀',
+{name:'격투가',dodge:'cart',slots:10,hp:5,speed:400,dmg:1,spr:1,reach:80,col:'#7c7a8a',shoe:'#d63a5a',desc:'맨손으로 싸우는 빠르고 공격적인 소녀',
   sp:{name:'Wave Kick',desc:'강한 발차기로 초승달 참격파를 날림 (게이지)'},
 ab:{name:'Flying Kick',cd:1.8,desc:'도약하며 날아차기, 2배 피해 + 멀리 날림',
 run(p){p.dash=DASH_T;p.fkExt=0;p.inv=.22;p.dSet=new Set();p.atk=0;p.vy=Math.min(p.vy,FK_UP);p.gr=false;dust(p.x,p.y,-p.f,8)}}},
-{name:'기사',slots:9,hp:7,speed:240,dmg:1,spr:2,reach:80,col:'#4a7bd0',shoe:'#e8d36a',desc:'느리지만 단단함 · 전투 방식 미정 (임시 기술)',
+{name:'기사',slots:9,hp:7,speed:330,dmg:1,spr:2,reach:80,col:'#4a7bd0',shoe:'#e8d36a',desc:'느리지만 단단함 · 전투 방식 미정 (임시 기술)',
   ab:{name:'Shockwave',cd:5,desc:'주변 적을 크게 밀치며 2배 피해',
    run(p){G.ring={x:p.x,y:p.y-30,t:0};G.en.forEach(e=>{if(Math.abs(e.x-p.x)<260&&Math.abs(e.y-p.y)<200)dmgE(e,G.stats.dmg*2,520,p.x,true)});p.inv=.5;shake=.2}}}
 ];
@@ -248,7 +249,7 @@ if(p.roll>0)return G.c.dodge==='cart'?29:10; /* 회피: 격투가는 옆돌기(�
 if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(MOVES[p.last].kick)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
  return a<.25?12:a<.7?(p.last===0?13:14):15}
  if(!p.gr){const v=p.vy;return v<-350?8:v<-80?9:v<100?10:11}
- if(Math.abs(p.vx)>10)return 4+((t*10)|0)%4;
+ if(Math.abs(p.vx)>10)return 4+((p.runPh||0)|0)%4; /* 달리기(임시: 걷기 4장을 속도에 맞춰 빠르게) */
  if(p.idleT>IDLE_WAIT){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
  return((t*6)|0)%4; /* 서 있기: 복싱 가드 자세로 발끝 리듬 4장 */
 }
@@ -259,6 +260,7 @@ function drawSpr(p){
  const IMG=G.c.spr===2&&SPR2.complete?SPR2:SPR,f=sprFrame(p),sx=(f%4)*FW,sy=(f>>2)*FH,k=SCL[f]||1,dw=FW*SS*k,dh=FH*SS*k;
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);
   let rot=0,ox=0;
+ if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 달릴 때 몸을 살짝 앞으로 (발 기준 회전) */
  if(p.dk>0){g.translate(0,-70);g.rotate(-.95);g.translate(0,70)} /* 내려찍기: 몸 뻗은 그림을 뒤로 젖혀 발이 앞아래로 (임시) */
  if(p.spinT>0)g.scale(Math.cos((.32-p.spinT)*40),1); /* 회오리 차기: 좌우로 빙글 */
  if(p.flip>0&&!(p.roll>0)&&!(p.spT>0)&&!(p.dk>0)){const a=1-p.flip/.32;g.translate(0,-62);g.rotate(a*Math.PI*2);g.translate(0,62)} /* 2단 점프: 한 바퀴 회전 */
@@ -302,7 +304,7 @@ const INTRO_WALK=1.25,INTRO_END=2.1,INTRO_X=150;
 function updIntro(dt){
  const p=G.p,it=G.intro;it.t+=dt;
  if(Object.keys(P).length&&it.t>.15||it.t>=INTRO_END){p.x=Math.max(p.x,60);p.vx=0;G.intro=null;return} /* 아무 키나 탭으로 건너뛰기 */
- if(it.t<INTRO_WALK){p.vx=(INTRO_X+60)/INTRO_WALK;p.x=-60+p.vx*it.t;p.f=1}else{p.vx=0;p.x=INTRO_X}
+ if(it.t<INTRO_WALK){p.vx=(INTRO_X+60)/INTRO_WALK;p.x=-60+p.vx*it.t;p.f=1;p.runPh=(p.runPh||0)+dt*RUN_FPS*p.vx/RUN_REF}else{p.vx=0;p.x=INTRO_X}
  if(it.t>=INTRO_WALK+.15&&!it.sp){it.sp=1;shake=Math.max(shake,.04)}
  for(const f of fx){if(!f.ring){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=600*(f.g||1)*dt}f.l-=dt}fx=fx.filter(f=>f.l>0);
  G.msgT-=dt;cam=0;
@@ -507,6 +509,7 @@ if(p.buf>0&&p.dash<=0&&p.roll<=0&&!(p.dk>0)&&!(p.spT>0)&&(p.atk<=0||(p.comboT>0&
   const tv=dir*s.speed*(p.atk>0?.3:1)+p.f*p.push;
   const a=(dir&&Math.sign(tv)===Math.sign(p.vx)||!p.vx)?(p.gr?ACC_G:ACC_A):(p.gr?FRIC:ACC_A);
   p.vx+=Math.max(-a*dt,Math.min(a*dt,tv-p.vx));
+  p.runPh=(p.runPh||0)+dt*RUN_FPS*Math.min(1.3,Math.abs(p.vx)/RUN_REF);
   if(dir&&p.atk<=0){if(p.gr&&p.f!==dir&&Math.abs(p.vx)>120)dust(p.x,p.y,-dir,3);p.f=dir}
  }
 if(hit('KeyW','ArrowUp','Space')){if(any('KeyS','ArrowDown')&&p.gr&&p.y<FL){p.drop=.25;p.gr=false;p.coy=0;p.y+=2}else p.jb=.12} /* ↓+점프: 발판 아래로 내려감 */
@@ -526,7 +529,7 @@ const gy=ground(p,py,18,p.drop>0);
   p.y=gy;p.vy=0;p.gr=true;p.dkB=0}else p.gr=false;
  p.x=Math.max(34,Math.min(RW-34,p.x));
  /* 카메라: 보는 방향으로 조금 앞을 비춤 */
- cam+=(Math.max(0,Math.min(RW-W,p.x-W/2+p.f*90))-cam)*Math.min(1,dt*7);
+ cam+=(Math.max(0,Math.min(RW-W,p.x-W/2+p.f*120))-cam)*Math.min(1,dt*7);
 }
 function updEnemies(dt){
  const p=G.p;
