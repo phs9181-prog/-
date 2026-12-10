@@ -16,6 +16,7 @@
 /* 개발자 테스트 메뉴 (DEV=false 로 바꾸면 버튼·메뉴 모두 사라짐) */
 #devBtn{position:fixed;top:calc(3px + env(safe-area-inset-top,0px));left:calc(3px + env(safe-area-inset-left,0px));z-index:9;width:34px;height:26px;border:1px solid #5b4a94;border-radius:8px;background:rgba(42,33,71,.55);color:#efeaff;font-size:14px;padding:0;opacity:.7;touch-action:manipulation}
 @media (pointer:coarse) and (orientation:portrait){#devBtn{top:auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%)}} /* 세로 모드: 게임 화면 아래 버튼 사이 가운데 */
+@media (pointer:coarse) and (orientation:landscape){#devBtn{width:42px;height:34px;font-size:17px}} /* 폰 가로 모드: 화면 맨 위 모서리는 상태바/주소창 제스처 영역이라 탭이 먹히지 않음 → 위치는 JS(placeDevBtn)가 ⏸ 버튼 바로 위로 옮김 */
 #dev{display:none;position:fixed;inset:0;z-index:10;background:rgba(10,7,20,.86);overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;user-select:none;font-size:13px}
 #dev.open{display:block}
 #dev .w{max-width:900px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 40px calc(12px + env(safe-area-inset-left,0px))}
@@ -175,6 +176,14 @@ function layoutPad(){
   const bs=Math.max(40,Math.min(84,Math.floor((vw-24-3*gap-24)/4),Math.floor((room-2*gap)/2.7)));
   pad.style.setProperty('--bs',bs+'px');pad.style.setProperty('--gap',gap+'px');
   pad.style.setProperty('--gb',Math.max(10,Math.min(40,(room-(2.7*bs+2*gap))/2))+'px');pad.style.setProperty('--gx','12px')}
+ placeDevBtn();
+}
+function placeDevBtn(){ /* 폰 가로 모드에서 🛠 버튼을 ⏸ 버튼 바로 위에 둠 (빈 자리, 가장자리 제스처 영역 피함) */
+ const b=document.getElementById('devBtn'),pz=document.querySelector('#pad [data-k=KeyP]');if(!b)return;
+ const st=b.style;st.top=st.left=st.bottom=st.transform='';
+ if(!(matchMedia('(pointer:coarse) and (orientation:landscape)').matches&&pz))return;
+ const q=pz.getBoundingClientRect();if(!q.width)return;
+ st.left=Math.round(q.left+q.width/2-21)+'px';st.top=Math.max(8,Math.round(q.top-34-8))+'px';st.bottom='auto';st.transform='none';
 }
 addEventListener('resize',layoutPad);addEventListener('orientationchange',()=>setTimeout(layoutPad,200));
 if(window.visualViewport)visualViewport.addEventListener('resize',layoutPad);
