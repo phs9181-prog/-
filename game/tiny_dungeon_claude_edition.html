@@ -111,7 +111,7 @@ const MOVES_CMA=[
  {d:.32,a:.08,b:.17,c:.15,kb:240,up:-560,hs:.07,sh:.13,lunge:260,mul:1,ext:70,kick:1,low:1},    /* 소퇴: 낮게 쓸어차서 띄움 */
  {d:.46,a:.12,b:.28,c:9,kb:850,up:-260,hs:.12,sh:.26,lunge:200,mul:2,ext:60,kick:1,both:1,fin:1} /* 선풍각: 회전 돌려차기, 앞뒤 모두 */
 ];
-const ORB_T=1.25,ORB_TICK=.07,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.25,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=0; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
+const ORB_T=1.25,ORB_TICK=.07,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.25,ORB_BD=4.5,ORB_D=210,ORB_GAP=16,ORB_Y=110,ORB_V=0; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 늘어난 구체끼리 간격(거의 같은 자리에 겹침, 2026-12-10 사용자 요청), 높이, 앞으로 흘러가는 속도 */
 const SH_T=.26,SH_V=980; /* [제안] 유수권 스킬 철산고(어깨 돌진): 길이, 속도 */
 const PARRY_WIN=.22,PARRY_V=300; /* [제안] 유수권 회피 흘려내기: 공격을 받아 흘리는 시간(회피 시작부터), 뒤로 빠지는 속도 */
 const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
@@ -266,7 +266,7 @@ const RELICS=[
  {id:'rebound',ic:'🤸',name:'회피 반동',desc:'회피 직후 0.5초 동안 첫 공격 2배',mod:s=>{s.rebound=1}},
  {id:'exec',ic:'💀',name:'처형',desc:'HP 25% 이하인 적은 발차기 한 방에 쓰러짐',mod:s=>{s.exec=1}},
  {id:'rival',ic:'⚔️',name:'승부욕',desc:'방에 적이 많을수록 공격력 증가 (처음 적 1마리당 +6%)',mod:s=>{s.rival=1}},
- {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 하나 더 (위아래로 두 개). 깨진 거울과 함께면 세 개',need:c=>!!c.sp,mod:s=>{s.waveN+=1}},
+ {id:'twin',ic:'🌗',name:'쌍 참격',desc:'필살기 참격파가 하나 더 (거의 같은 자리에 겹쳐서, 유수권은 원기참 구체 +1). 깨진 거울과 함께면 세 개',need:c=>!!c.sp,mod:s=>{s.waveN+=1}},
  {id:'spin',ic:'🌪️',name:'회오리 차기',desc:'필살기가 주변 전체 회전차기로 바뀌고 포자 등 투사체를 되받아침',need:c=>!!c.sp,mod:s=>{s.spin=1}},
  {id:'ember',ic:'✨',name:'남는 기운',desc:'참격파가 지나간 자리에 잠깐 불꽃 바닥. 0.45초마다 참격파 피해의 20%. 참격파마다 따로 깔려서 겹침',need:c=>!!c.sp,mod:s=>{s.ember+=.2}},
  {id:'callus',ic:'✊',name:'전사의 굳은살',tag:'fist',desc:'주먹 유물(🥊🧣⚡🩹🔔✊🧤) 1개당 공격 속도 +10%',mod:s=>{s.callus=1}},
@@ -360,7 +360,15 @@ function drawSpr(p){
  const ga=(p.inv>0&&((t*20)|0)%2)?.4:1;
 if(p.dash>0){g.rotate(p.dKind==='sh'?.2:-.12);for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  {const mb=p.atk>0&&MOVES[p.last]&&MOVES[p.last].both;g.save();if(mb)g.scale(Math.cos((1-p.atk/(p.atkD||ATK))*Math.PI*2),1); /* 선풍각: 몸이 빙글 돌아 앞뒤를 봄 */
-  g.globalAlpha=ga;g.drawImage(IMG,sx,sy,FW,FH,-dw/2,-SB*SS*k,dw,dh);g.restore()}
+  g.globalAlpha=ga;const wind=G.c.sp&&G.c.sp.orb&&p.spT>0&&orbs.length&&!(p.spT>SP_T-SP_REL);
+  if(wind){ /* 원기참 버티는 중: 위쪽(머리·후드·어깨)을 가로 띠로 잘라 뒤로 출렁이게 해서 머리카락·옷이 휘날리는 느낌 (전용 그림 U9 나오기 전 임시, 2026-12-10 사용자 요청) */
+   const cut=FH*.5,y0=-SB*SS*k,sc=dh/FH;g.drawImage(IMG,sx,sy+cut,FW,FH-cut,-dw/2,y0+cut*sc,dw,(FH-cut)*sc);
+   const N=10;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=1-j/N,ox=-(2+Math.sin(t*26+j*.9)*2.5)*w*w*3;g.drawImage(IMG,sx,sy+a,FW,b-a+.6,-dw/2+ox,y0+a*sc,dw,(b-a+.6)*sc)}
+   g.lineCap='round';for(const[yy,len,wd,col]of[[-150,70,7,'#7a1f2a'],[-138,55,5,'#b03040'],[-78,85,8,'#b03040'],[-70,65,5,'#e0b050']]){g.globalAlpha=.85*ga;g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(-14,yy);
+    for(let q=1;q<=6;q++){const x=-14-len*q/6;g.lineTo(x,yy+Math.sin(t*24-q*1.1+yy)*q*2.2)}g.stroke()} /* 뒤로 나부끼는 머리끈·옷자락 리본 (임시) */
+   g.globalAlpha=.5;g.strokeStyle='#e8fff6';g.lineWidth=2;for(let i=0;i<5;i++){const ph=(t*3.2+i*.37)%1,yy=-170+i*34,x=40-ph*230;g.beginPath();g.moveTo(x,yy);g.lineTo(x-26-ph*20,yy+2);g.stroke()} /* 앞에서 불어오는 기의 바람 줄기 */
+   g.globalAlpha=ga}
+  else g.drawImage(IMG,sx,sy,FW,FH,-dw/2,-SB*SS*k,dw,dh);g.restore()}
  /* 주먹·발 잔상: 실제 공격 판정 끝까지 뻗는 잔상으로 사거리를 보여줌 */
  if(p.atk>0&&G.stats){const m=MOVES[p.last],el=p.atkD-p.atk,a0=m.a-.03,a1=m.b+.07;
   if(el>=a0&&el<=a1){const q=(el-a0)/(a1-a0),reach=16+G.stats.reach+m.ext,yy=m.kick?-84:(p.last===0?-122:-114),x0=30,x1=x0+(reach-x0)*Math.min(1,q*2.2),al=(1-Math.max(0,q-.45)/.55);
@@ -560,9 +568,9 @@ function updPlayer(dt){
   const was=p.spT>SP_T-SP_REL;p.spT-=dt;if(G.c.sp.orb&&!was&&orbs.length&&p.spT<.05)p.spT=.05; /* 원기참: 구체가 터질 때까지 손을 내민 채 제자리 (무적, 2026-12-10 사용자 결정) */p.vx*=Math.pow(.001,dt);p.vy=Math.min(p.vy,0)*.5;
   if(was&&p.spT<=SP_T-SP_REL){sfx('spbr'); /* 필살기 파열음 (시작할 때는 기 모으는 소리 spch) */
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
-   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y,f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격이면 하나 더, 더 앞에) */
+   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y-(i%2?ORB_GAP*.6:0),f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격·깨진 거울로 늘어나면 거의 같은 자리에 겹쳐서) */
    else{sfx('spwv'); /* 참격파 날아가는 소리 */const mk=y=>({x:p.x+p.f*70,y,gy:p.y,f:p.f,t:0,set:new Set(),dm:4,L:WAVE_L,sc:1,ex:p.x});
-    const n=Math.max(1,Math.round(s.waveN)),gap=n<=2?78:132/(n-1);for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격: 참격파 개수만큼 위아래로 나눔 */p.vx=-p.f*180}
+    const n=Math.max(1,Math.round(s.waveN)),gap=14; /* 늘어난 참격파는 거의 같은 자리에 겹쳐서 (2026-12-10 사용자 요청, 예전엔 위아래로 나뉨) */for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격·깨진 거울: 참격파를 살짝씩만 어긋나게 겹침 */p.vx=-p.f*180}
    shake=.35;flash=.08;hs=.07;dust(p.x,p.y,-p.f,12)}
  }
  /* 구르기: 공격 중에도 끊고 굴러서 피함. 앞쪽 대부분 무적 */
