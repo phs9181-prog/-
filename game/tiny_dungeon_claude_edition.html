@@ -368,7 +368,7 @@ function drawSpr(p){
  else if(G.c.dodge==='parry'){g.rotate(-.2*Math.sin(Math.min(1,a*1.6)*Math.PI))} /* 흘려내기: 몸을 뒤로 젖혀 흘림 (임시: 가드 그림) */
   else{g.translate(0,-62);g.rotate(a*Math.PI*2);g.translate(0,62*.85);g.scale(.85,.85)}} /* 구르기: 임시로 점프 웅크림 그림을 회전 */
  if(p.hurtT>0){const h=p.hurtT/.3;ox=-8*h} /* 피격 그림이 젖힘을 표현하므로 회전 대신 약한 뒤로 밀림만 */
-  g.translate(ox,0);g.rotate(rot);g.imageSmoothingEnabled=true;
+  g.translate(ox,0);g.rotate(rot);g.imageSmoothingEnabled=!cmaIdle; /* 유수권 치파오 그림은 도트가 촘촘해 부드럽게 늘리면 뭉개지므로 또렷하게 */
  const ga=(p.inv>0&&((t*20)|0)%2)?.4:1;
 if(p.dash>0){g.rotate(p.dKind==='sh'?.2:-.12);for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  {const mb=p.atk>0&&MOVES[p.last]&&MOVES[p.last].both;g.save();if(mb)g.scale(Math.cos((1-p.atk/(p.atkD||ATK))*Math.PI*2),1); /* 선풍각: 몸이 빙글 돌아 앞뒤를 봄 */
