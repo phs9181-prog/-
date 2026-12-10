@@ -543,7 +543,7 @@ function updPlayer(dt){
  if(p.gr)p.aj=1;
  /* 필살기 Wave Kick: 게이지가 차면 V. 모으는 동안 무적, 차는 순간 전방으로 초승달 참격파 */
  if(G.c.sp&&hit('KeyV')&&p.sg>=1&&!(p.spT>0)&&!(p.hurtT>.15)){
-  p.sg=0;p.spT=SP_T;sfx('spch');p.atk=0;p.dash=0;p.roll=0;p.buf=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,SP_T+.1);hs=.06;flash=.04;
+  p.sg=0;p.spT=SP_T;if(G.c.sp.orb)p.spT=SP_T-SP_REL+.001;else sfx('spch'); /* 원기참은 기 모으기 없이 즉발 (2026-12-10 사용자 요청) */p.atk=0;p.dash=0;p.roll=0;p.buf=0;if(dir)p.f=dir;p.inv=Math.max(p.inv,SP_T+.1);hs=.06;flash=.04;
  }
  if(p.spinT>0){ /* 회오리 차기 판정 + 투사체 되받아치기 */
   strike({x:p.x-230,y:p.y-230,w:460,h:250},s.dmg*4,800,p.spinSet,{up:-420,hs:.08,sh:.22,nosg:1,fromX:p.x,kick:1});
