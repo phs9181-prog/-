@@ -807,7 +807,7 @@ function update(dt){
    for(const e of G.en){if(e.dead||e.d.boss)continue;const ey=e.d.fly?e.y-30:e.y-e.d.h/2,dx=o.x-e.x,dy=o.y-ey,dd=Math.hypot(dx,dy);if(dd>ORB_PULL)continue;
     if(e.st){e.st=null;e.acd=Math.max(e.acd,1)}e.stun=Math.max(e.stun,.15);e.vx=0;const k=Math.min(1,dt*(dd>ORB_R?5:2.5));e.x+=dx*k;if(e.d.fly)e.y+=dy*k}
    for(const q of shots)if(q.l>0&&!q.ref&&!q.rk&&!q.gw&&Math.hypot(q.x-o.x,q.y-o.y)<ORB_R+20)q.l=0; /* 투사체는 빨려 들어가 사라짐 */
-   if(o.tk<=0&&o.t<ORB_T){o.tk=ORB_TICK;strike({x:o.x-ORB_R,y:o.y-ORB_R,w:2*ORB_R,h:ORB_R*2+40},S2.dmg*ORB_TD,0,new Set(),{hs:.001,sh:.05,nosg:1,noBonus:1,fromX:o.x,chain:1})}
+   if(o.tk<=0&&o.t<ORB_T){o.tk=ORB_TICK;if(strike({x:o.x-ORB_R,y:o.y-ORB_R,w:2*ORB_R,h:ORB_R*2+40},S2.dmg*ORB_TD,0,new Set(),{hs:.001,sh:.05,nosg:1,noBonus:1,fromX:o.x,chain:1}))sfx('phit',.55)}
    if(Math.random()<.9)for(let i=0;i<2;i++){const a=rnd(0,7),r=rnd(110,190);fx.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,vx:-Math.cos(a)*r*3,vy:-Math.sin(a)*r*3,l:.28,c:i?'#7ef0c8':'#e8fff6',s:4,g:0})}
    if(o.t>=ORB_T&&!o.done){o.done=1;sfx('spbr');strike({x:o.x-ORB_BOOM,y:o.y-ORB_BOOM,w:2*ORB_BOOM,h:ORB_BOOM*2},S2.dmg*ORB_BD,1000,new Set(),{up:-520,hs:.14,sh:.4,nosg:1,fromX:o.x});shake=Math.max(shake,.4);flash=.1;
     fx.push({x:o.x,y:o.y,ring:1,l:.35,L:.35,r:ORB_BOOM,c:'#7ef0c8'});fx.push({x:o.x,y:o.y,ring:1,l:.22,L:.22,r:ORB_BOOM*.6,c:'#e8fff6'});impact(o.x,o.y,o.f,1);impact(o.x,o.y,-o.f,1);
