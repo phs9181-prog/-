@@ -111,7 +111,7 @@ const MOVES_CMA=[
  {d:.32,a:.08,b:.17,c:.15,kb:240,up:-560,hs:.07,sh:.13,lunge:260,mul:1,ext:70,kick:1,low:1},    /* 소퇴: 낮게 쓸어차서 띄움 */
  {d:.46,a:.12,b:.28,c:9,kb:850,up:-260,hs:.12,sh:.26,lunge:200,mul:2,ext:60,kick:1,both:1,fin:1} /* 선풍각: 회전 돌려차기, 앞뒤 모두 */
 ];
-const ORB_T=1.25,ORB_TICK=.14,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.4,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=70; /* [제안] 유수권 필살기 태극구: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
+const ORB_T=1.25,ORB_TICK=.14,ORB_PULL=330,ORB_R=120,ORB_BOOM=210,ORB_TD=.4,ORB_BD=4.5,ORB_D=210,ORB_GAP=180,ORB_Y=110,ORB_V=70; /* [제안] 유수권 필살기 원기참: 지속, 타격 간격, 끌어당김 범위, 다단 판정 반경, 폭발 반경, 다단 1타 피해 배율, 폭발 피해 배율, 앞 거리, 두 번째 구체 간격, 높이, 앞으로 흘러가는 속도 */
 const SH_T=.26,SH_V=980; /* [제안] 유수권 스킬 철산고(어깨 돌진): 길이, 속도 */
 const PARRY_WIN=.22,PARRY_V=300; /* [제안] 유수권 회피 흘려내기: 공격을 받아 흘리는 시간(회피 시작부터), 뒤로 빠지는 속도 */
 const CN=MOVES.length; /* 콤보 길이: 잽 → 크로스 → 발차기 (훅은 2026-12-09 사용자 결정으로 제외) */
@@ -237,7 +237,7 @@ const STYLES={
  cma:{label:'중국무술 · 유수권 [제안]',name:'유수권',moves:MOVES_CMA,iron:[0,1,0,1,0,1],echo:1,dodge:'parry',
   ab:{name:'철산고',cd:1.6,chain:1,desc:'어깨로 미끄러지듯 들이받는 돌진, 2.5배 피해 + 멀리 날림',
    run(p){sfx('kick');p.dash=SH_T;p.dKind='sh';p.fkExt=0;p.inv=.22;p.dSet=new Set();p.atk=0;dust(p.x,p.y,-p.f,10)}},
-  sp:{name:'태극구',desc:'두 손에 기를 모아 구체를 만들어 적을 끌어당기며 연속 타격, 마지막에 크게 폭발 (게이지)',wave:'qi',orb:1}}
+  sp:{name:'원기참',desc:'두 손에 기를 모아 구체를 만들어 적을 끌어당기며 연속 타격, 마지막에 크게 폭발 (게이지)',wave:'qi',orb:1}}
 };
 function setStyle(k){const st=STYLES[k]||STYLES.box,base=CHARS[G.ci];G.style=STYLES[k]?k:'box';MOVES=st.moves;
  G.c=Object.assign({},base,{ab:st.ab||base.ab,sp:st.sp||base.sp,dodge:st.dodge||base.dodge});
@@ -372,7 +372,7 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?.2:-.12);for(let i=3;i>=1;i--){g.globalAlph
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
 const qi=G.c.sp&&G.c.sp.wave==='qi',kk=p.dk>0?-1:p.dash>0&&p.dKind!=='sh'?.3+.4*(1-p.dash/DASH_T):-1,sk=!qi&&p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
   if(p.dash>0&&p.dKind==='sh'){const q=1-p.dash/SH_T;g.globalAlpha=.55*(1-q*.6);g.fillStyle='#7ef0c8';g.beginPath();g.moveTo(30,-140);g.quadraticCurveTo(110,-70,30,0);g.lineTo(50,-70);g.closePath();g.fill();g.globalAlpha=1} /* 철산고: 앞쪽 기 막 */
-  if(qi&&p.spT>0&&p.spT<=SP_T-SP_REL){const q=1-p.spT/(SP_T-SP_REL);g.globalAlpha=(1-q)*.85;g.fillStyle='#7ef0c8';g.beginPath();g.arc(70,-104,26+q*40,0,7);g.fill();g.globalAlpha=(1-q);g.fillStyle='#e8fff6';g.beginPath();g.arc(70,-104,12+q*20,0,7);g.fill();g.globalAlpha=1} /* 태극구: 내민 두 손바닥에서 기가 터져 나감 */
+  if(qi&&p.spT>0&&p.spT<=SP_T-SP_REL){const q=1-p.spT/(SP_T-SP_REL);g.globalAlpha=(1-q)*.85;g.fillStyle='#7ef0c8';g.beginPath();g.arc(70,-104,26+q*40,0,7);g.fill();g.globalAlpha=(1-q);g.fillStyle='#e8fff6';g.beginPath();g.arc(70,-104,12+q*20,0,7);g.fill();g.globalAlpha=1} /* 원기참: 내민 두 손바닥에서 기가 터져 나감 */
   if(p.roll>0&&G.c.dodge==='parry'){const a=1-p.roll/ROLL_T,on=a*ROLL_T<PARRY_WIN||p.parried;g.globalAlpha=(on?.75:.3)*(1-a*.5);g.strokeStyle=p.parried?'#e8fff6':'#7ef0c8';g.lineWidth=p.parried?8:5;g.lineCap='round';g.beginPath();g.arc(10,-80,78,-1.3+a*2.4,.2+a*2.4);g.stroke();g.globalAlpha=1} /* 흘려내기: 몸 앞을 감싸 도는 옥빛 호 */
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
   g.beginPath();g.arc(20,-70,big?110:80,-1.1+q*.6,.7+q*.5);g.stroke();g.lineWidth=big?5:3;g.strokeStyle='#fff';g.beginPath();g.arc(20,-70,big?96:68,-1+q*.6,.6+q*.5);g.stroke()}
@@ -553,7 +553,7 @@ function updPlayer(dt){
   const was=p.spT>SP_T-SP_REL;p.spT-=dt;p.vx*=Math.pow(.001,dt);p.vy=Math.min(p.vy,0)*.5;
   if(was&&p.spT<=SP_T-SP_REL){sfx('spbr'); /* 필살기 파열음 (시작할 때는 기 모으는 소리 spch) */
    if(s.spin){p.spinT=.32;p.spinSet=new Set();fx.push({x:p.x,y:p.y-80,ring:1,l:.3,L:.3,r:230,c:'#9fe0ff'})} /* 회오리 차기: 제자리 회전 */
-   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y,f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 태극구: 앞에 기 구체 (쌍 참격이면 하나 더, 더 앞에) */
+   else if(G.c.sp.orb){sfx('spwv');const n=Math.max(1,Math.round(s.waveN));for(let i=0;i<n;i++)orbs.push({x:p.x+p.f*(ORB_D+i*ORB_GAP),y:p.y-ORB_Y,f:p.f,t:0,tk:0,set:new Set()});p.vx=-p.f*120} /* 원기참: 앞에 기 구체 (쌍 참격이면 하나 더, 더 앞에) */
    else{sfx('spwv'); /* 참격파 날아가는 소리 */const mk=y=>({x:p.x+p.f*70,y,gy:p.y,f:p.f,t:0,set:new Set(),dm:4,L:WAVE_L,sc:1,ex:p.x});
     const n=Math.max(1,Math.round(s.waveN)),gap=n<=2?78:132/(n-1);for(let i=0;i<n;i++){const w=mk(n<2?p.y-74:p.y-79+(i-(n-1)/2)*gap);w.id=i;waves.push(w)} /* 쌍 참격: 참격파 개수만큼 위아래로 나눔 */p.vx=-p.f*180}
    shake=.35;flash=.08;hs=.07;dust(p.x,p.y,-p.f,12)}
@@ -803,7 +803,7 @@ function update(dt){
   if(G.stats.ember&&!w.small&&Math.abs(w.x-w.ex)>=70){w.ex=w.x;fires.push({x:w.x,y:w.gy,l:2.4,src:w,dm:G.stats.dmg*(w.dm||4)*G.stats.ember})} /* 남는 기운: 불꽃 바닥 */
   if(Math.random()<.7*sc)fx.push({x:w.x-w.f*30,y:w.y+rnd(-70,70),vx:-w.f*rnd(100,300),vy:rnd(-40,40),l:rnd(.15,.3),c:'#9fe0ff',s:5,g:0})}
  waves=waves.filter(w=>w.t<(w.L||WAVE_L)&&w.x>-200&&w.x<RW+200);
-  for(const o of orbs){o.t+=dt;o.tk-=dt;o.x+=o.f*ORB_V*dt;const S2=G.stats; /* 태극구: 주변 적을 끌어당기고 계속 때리다가 마지막에 폭발 */
+  for(const o of orbs){o.t+=dt;o.tk-=dt;o.x+=o.f*ORB_V*dt;const S2=G.stats; /* 원기참: 주변 적을 끌어당기고 계속 때리다가 마지막에 폭발 */
    for(const e of G.en){if(e.dead||e.d.boss)continue;const ey=e.d.fly?e.y-30:e.y-e.d.h/2,dx=o.x-e.x,dy=o.y-ey,dd=Math.hypot(dx,dy);if(dd>ORB_PULL)continue;
     if(e.st){e.st=null;e.acd=Math.max(e.acd,1)}e.stun=Math.max(e.stun,.15);e.vx=0;const k=Math.min(1,dt*(dd>ORB_R?5:2.5));e.x+=dx*k;if(e.d.fly)e.y+=dy*k}
    for(const q of shots)if(q.l>0&&!q.ref&&!q.rk&&!q.gw&&Math.hypot(q.x-o.x,q.y-o.y)<ORB_R+20)q.l=0; /* 투사체는 빨려 들어가 사라짐 */
@@ -1064,7 +1064,7 @@ const DX=RW-132;
   for(let i=3;i>=1;i--)moon(-i*34,98,26,'#3f8fff',a*.18*(4-i));
   moon(0,100,30,'#5ab8ff',a*.85);moon(-4,96,16,'#e8f7ff',a);
   g.restore()}
-  for(const o of orbs){const q=Math.min(1,o.t/.25),end=Math.max(0,(o.t-(ORB_T-.25))/.25),R=(30+20*q+Math.sin(t*30)*3)*(1-end*.35); /* 태극구 (임시 그림): 소용돌이치는 옥빛 구체, 터지기 직전 작게 응축 */
+  for(const o of orbs){const q=Math.min(1,o.t/.25),end=Math.max(0,(o.t-(ORB_T-.25))/.25),R=(30+20*q+Math.sin(t*30)*3)*(1-end*.35); /* 원기참 (임시 그림): 소용돌이치는 옥빛 구체, 터지기 직전 작게 응축 */
    g.save();g.translate(o.x,o.y);g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.fillStyle='#2fbf8f';g.beginPath();g.arc(0,0,R*2.2,0,7);g.fill();
    g.globalAlpha=.85;g.fillStyle='#7ef0c8';g.beginPath();g.arc(0,0,R,0,7);g.fill();g.globalAlpha=1;g.fillStyle=end>0&&((t*30)|0)%2?'#ffffff':'#e8fff6';g.beginPath();g.arc(0,0,R*.55,0,7);g.fill();
    g.rotate(t*9*o.f);g.strokeStyle='#e8fff6';g.lineWidth=4;g.lineCap='round';for(let k=0;k<3;k++){g.rotate(Math.PI*2/3);g.beginPath();g.arc(0,0,R*1.45,0,1.4);g.stroke()}
