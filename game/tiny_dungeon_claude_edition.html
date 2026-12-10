@@ -352,7 +352,7 @@ function addRelic(r,slot){
  while(G.relics.length>slotsOf()){const i=G.relics.map(q=>q.id).lastIndexOf(G.relics.filter(q=>q.id!=='medal').pop().id);G.relics.splice(i,1)} /* 메달로 슬롯이 줄면 마지막 유물을 버림 */
  recalc();G.p.hp=Math.min(G.stats.maxHp,G.p.hp+Math.max(0,G.stats.maxHp-old));
 }
-function emit(n,a){G.relics.forEach((r,i)=>{if(r.on&&r.on[n])for(let k=0;k<=((G.rx&&G.rx[i])||0);k++)r.on[n](G.p,a)})}
+function emit(n,a){if(n==='hurt')sfx('hurt'); /* 피격 소리 (hurt 이벤트에 붙임) */G.relics.forEach((r,i)=>{if(r.on&&r.on[n])for(let k=0;k<=((G.rx&&G.rx[i])||0);k++)r.on[n](G.p,a)})}
 function startRoom(){
 G.room++;G.en=[];G.cleared=false;G.clearT=0;
  /* 복층: 1층 발판(바닥 위 140)과 2층 발판(바닥 위 275)을 방마다 무작위로 배치. 아래에서 뚫고 올라가고 위에서는 밟음 */
@@ -440,7 +440,7 @@ const bossHB=e=>({x:e.x-e.d.w*.33,y:e.y-e.d.h*.78,w:e.d.w*.66,h:e.d.h*.78});
 const touchingEnemy=p=>G.en.some(e=>!e.dead&&overlap(e.d.boss?bossHB(e):box(e),pbox(p)));
 function hurt(n,fromX){
 const p=G.p;if(p.spT>0||p.spinT>0||p.dash>0||p.recoilT>0)return; /* 필살기 모션, 날아차기(반동 포함) 중에는 무조건 무적 */
-if(n>0)fx.push({x:p.x+rnd(-8,8),y:p.y-150,vx:rnd(-30,30),vy:-230,l:.9,txt:'-'+fmtN(n),c:'#ff4a6a',sz:28,g:.9,dmg:1}); /* 받은 피해 */p.hp-=n;p.inv=1.1;p.hurtT=.3;sfx('hurt');p.vy=-260;hs=.08;p.x+=Math.sign(p.x-fromX||1)*28;p.atk=0;p.dash=0;p.dk=0;p.spinT=0;p.hits=0;p.focusDone=0;
+if(n>0)fx.push({x:p.x+rnd(-8,8),y:p.y-150,vx:rnd(-30,30),vy:-230,l:.9,txt:'-'+fmtN(n),c:'#ff4a6a',sz:28,g:.9,dmg:1}); /* 받은 피해 */p.hp-=n;p.inv=1.1;p.hurtT=.3;p.vy=-260;hs=.08;p.x+=Math.sign(p.x-fromX||1)*28;p.atk=0;p.dash=0;p.dk=0;p.spinT=0;p.hits=0;p.focusDone=0;
  shake=.25;spark(p.x,p.y-30,'#ff5577',10);emit('hurt');
  if(p.hp<=0){p.hp=0;S='dead';p.deadAt=t}
 }
