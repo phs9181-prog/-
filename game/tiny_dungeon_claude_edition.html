@@ -404,7 +404,10 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g
  {const mb=p.atk>0&&MOVES[p.last]&&MOVES[p.last].both&&!(f>=600);g.save();if(mb)g.scale(Math.cos((1-p.atk/(p.atkD||ATK))*Math.PI*2),1); /* 선풍각: 몸이 빙글 돌아 앞뒤를 봄 */
   g.globalAlpha=ga;const wind=G.c.sp&&G.c.sp.orb&&p.spT>0&&orbs.length&&!(p.spT>SP_T-SP_REL);
   if(f>=1000&&cmaIdle){const sx9=(f-1000)*CUW,x9=-CUX*SS*k,y9=-SB*SS*k,sc=dh/FH;
-   if(wind){const cut=FH*.8;g.drawImage(CU9,sx9,cut,CUW,FH-cut,x9,y9+cut*sc,CUW*SS*k,(FH-cut)*sc);const N=16;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=Math.max(0,1-j/(N*.55)),ox=-(1+Math.sin(t*26+j*.9)*1.4)*w*w*2.2;g.drawImage(CU9,sx9,a,CUW,b-a+.6,x9+ox,y9+a*sc,CUW*SS*k,(b-a+.6)*sc)}} /* 원기참 버티는 중: 위쪽(머리·머리끈·옷자락)을 가로 띠로 잘라 뒤로 출렁이게 해서 휘날리는 느낌 (사용자 요청, 발은 고정) */
+   if(wind){const bx=CUX-14,cut=FH*.86,W2=CUW-bx; /* 원기참 버티는 중: 몸 뒤쪽(머리끈·옷자락)만 가로 띠로 잘라 뒤로 늘였다 줄였다 하며 휘날림. 몸통과 발은 그대로 (사용자: 허리가 젖혀지면 안 됨) */
+    g.drawImage(CU9,sx9+bx,0,W2,FH,x9+bx*SS*k,y9,W2*SS*k,dh);g.drawImage(CU9,sx9,cut,bx,FH-cut,x9,y9+cut*sc,bx*SS*k,(FH-cut)*sc);
+    const N=24;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=Math.sin(Math.PI*Math.min(1,(j+.5)/N*1.15)),st=(9+Math.sin(t*22-j*.7)*6)*w;g.drawImage(CU9,sx9,a,bx,b-a+.6,x9-st,y9+a*sc+Math.sin(t*17-j*.5)*w*1.5,bx*SS*k+st,(b-a+.6)*sc)}
+    g.lineCap='round';for(const[yy,len,wd,col]of[[-134,62,6,'#6a2a3a'],[-124,50,4,'#a03848'],[-70,70,7,'#a83040'],[-62,52,4,'#d8a850']]){g.globalAlpha=.8*ga;g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(-22,yy);for(let q=1;q<=6;q++){const x=-22-len*q/6;g.lineTo(x,yy+Math.sin(t*24-q*1.1+yy)*q*2.2)}g.stroke()}g.globalAlpha=ga} /* 뒤로 나부끼는 머리끈·옷자락 리본 */
    else g.drawImage(CU9,sx9,0,CUW,FH,x9,y9,CUW*SS*k,dh); /* 유수권 U9: 넓은 칸 */
    if(wind){g.globalAlpha=.5;g.strokeStyle='#e8fff6';g.lineWidth=2;for(let i=0;i<5;i++){const ph=(t*3.2+i*.37)%1,yy=-170+i*34,x=40-ph*230;g.beginPath();g.moveTo(x,yy);g.lineTo(x-26-ph*20,yy+2);g.stroke()}g.globalAlpha=ga}} /* 앞에서 불어오는 기의 바람 줄기 */
   else if(wind){ /* 원기참 버티는 중: 위쪽(머리·후드·어깨)을 가로 띠로 잘라 뒤로 출렁이게 해서 머리카락·옷이 휘날리는 느낌 (전용 그림 U9 나오기 전 임시, 2026-12-10 사용자 요청) */
