@@ -1,6 +1,6 @@
 # 진행 현황
 
-_마지막 갱신: 2026-12-11 (Claude, 유수권 원기참·내려찍기 U9 — 유수권 그림 전부 완료)_
+_마지막 갱신: 2026-12-11 (Claude, 기본 격투가 새로 그리기 요청 B1~B13 작성)_
 
 ## 현재 빌드
 
@@ -37,6 +37,7 @@ _마지막 갱신: 2026-12-11 (Claude, 유수권 원기참·내려찍기 U9 — 
 - 유물 9종 (Glass Core, Ice Pack, Leech Charm, Long Wraps, Spiked Glove, Static Knuckles, Swift Boots, Thorn Armor, Tiny Heart). 방 클리어마다 3개 중 1개 선택, 가득 차면 교체
 - 데이터 표 `CHARS`, `RELICS`, `MON`에 한 줄 추가로 캐릭터/유물/몬스터 확장. 슬롯 수는 `CHARS`의 `slots` 값
 - 유물 교체 화면 스크린샷: [screenshot_relic_replace.png](screenshot_relic_replace.png)
+- 기본 격투가 새로 그리기 (2026-12-11, 사용자 결정): 회색 후드 복서도 유수권과 같은 비율(약 3.5~4등신)·그림 느낌으로 모든 동작을 다시 그림. 디자인은 그대로. 게임 속 격투가 동작을 전부 정리해 ChatGPT 요청 B1~B13으로 씀 (B1 서 있기 = 디자인 확정 먼저). 참고 그림 `art/reference/boxer_redraw_reference.png` (위: 지금 격투가, 아래: 유수권). 상세 [CHATGPT_REQUESTS.md](CHATGPT_REQUESTS.md)
 
 ## 개발자 테스트 메뉴
 
