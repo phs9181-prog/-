@@ -441,7 +441,8 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
 const qi=G.c.sp&&G.c.sp.wave==='qi',kk=p.dk>0?-1:p.dash>0&&p.dKind!=='sh'?.3+.4*(1-p.dash/DASH_T):-1,sk=!qi&&p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
   if(p.dash>0&&p.dKind==='sh'){const q=1-p.dash/SH_T;g.globalAlpha=.55*(1-q*.6);g.fillStyle='#7ef0c8';g.beginPath();g.moveTo(30,-140);g.quadraticCurveTo(110,-70,30,0);g.lineTo(50,-70);g.closePath();g.fill();g.globalAlpha=1} /* 철산고: 앞쪽 기 막 */
-  if(qi&&p.spT>0&&p.spT<=SP_T-SP_REL){const q=1-p.spT/(SP_T-SP_REL);const hx=CQI.complete&&CQI.width&&G.style==='cma'?52:70,hy=hx===52?-90:-104;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=(1-q)*.7;g.fillStyle='#3fb8ff';g.beginPath();g.arc(hx,hy,24+q*36,0,7);g.fill();g.globalAlpha=(1-q);g.fillStyle='#e8fbff';g.beginPath();g.arc(hx,hy,10+q*18,0,7);g.fill();g.restore();g.globalAlpha=1} /* 원기참: 내민 두 손바닥에서 기가 터져 나감 */
+  if(qi&&p.spT>0&&G.style==='cma'&&CQI.complete&&CQI.width){if(f>=1102){const pr=.5+.5*Math.sin(t*24),R=18+pr*6;g.save();g.globalCompositeOperation='lighter';const gr=g.createRadialGradient(41,-118,0,41,-118,R*2.2);gr.addColorStop(0,'rgba(232,251,255,.95)');gr.addColorStop(.3,'rgba(90,200,255,.7)');gr.addColorStop(1,'rgba(30,120,255,0)');g.fillStyle=gr;g.beginPath();g.arc(41,-118,R*2.2,0,7);g.fill();g.restore()}} /* 유수권 원기참: 내민 손바닥에 푸른 기 (사용자 2026-12-11, 손바닥 아래 임시 구체 대신) */
+  else if(qi&&p.spT>0&&p.spT<=SP_T-SP_REL){const q=1-p.spT/(SP_T-SP_REL);const hx=CQI.complete&&CQI.width&&G.style==='cma'?52:70,hy=hx===52?-90:-104;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=(1-q)*.7;g.fillStyle='#3fb8ff';g.beginPath();g.arc(hx,hy,24+q*36,0,7);g.fill();g.globalAlpha=(1-q);g.fillStyle='#e8fbff';g.beginPath();g.arc(hx,hy,10+q*18,0,7);g.fill();g.restore();g.globalAlpha=1} /* 원기참: 내민 두 손바닥에서 기가 터져 나감 */
   if(p.roll>0&&G.c.dodge==='parry'){const a=1-p.roll/ROLL_T,on=a*ROLL_T<PARRY_WIN||p.parried;g.globalAlpha=(on?.75:.3)*(1-a*.5);g.strokeStyle=p.parried?'#e8fff6':'#7ef0c8';g.lineWidth=p.parried?8:5;g.lineCap='round';g.beginPath();g.arc(10,-80,78,-1.3+a*2.4,.2+a*2.4);g.stroke();g.globalAlpha=1} /* 흘려내기: 몸 앞을 감싸 도는 옥빛 호 */
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
   g.beginPath();g.arc(20,-70,big?110:80,-1.1+q*.6,.7+q*.5);g.stroke();g.lineWidth=big?5:3;g.strokeStyle='#fff';g.beginPath();g.arc(20,-70,big?96:68,-1+q*.6,.6+q*.5);g.stroke()}
@@ -879,7 +880,7 @@ function update(dt){
    if(o.tk<=0&&o.t<ORB_T){o.tk=ORB_TICK;if(strike({x:o.x-ORB_R,y:o.y-ORB_R,w:2*ORB_R,h:ORB_R*2+40},S2.dmg*ORB_TD,0,new Set(),{hs:.001,sh:.05,nosg:1,noBonus:1,fromX:o.x,chain:1}))sfx('phit',.55)}
    if(Math.random()<.9)for(let i=0;i<2;i++){const a=rnd(0,7),r=rnd(110,190);fx.push({x:o.x+Math.cos(a)*r,y:o.y+Math.sin(a)*r,vx:-Math.cos(a)*r*3,vy:-Math.sin(a)*r*3,l:.28,c:i?'#7ef0c8':'#e8fff6',s:4,g:0})}
    if(o.t>=ORB_T&&!o.done){o.done=1;sfx('spbr');strike({x:o.x-ORB_BOOM,y:o.y-ORB_BOOM,w:2*ORB_BOOM,h:ORB_BOOM*2},S2.dmg*ORB_BD,1000,new Set(),{up:-520,hs:.14,sh:.4,nosg:1,fromX:o.x});shake=Math.max(shake,.4);flash=.1;
-    fx.push({x:o.x,y:o.y,ring:1,l:.35,L:.35,r:ORB_BOOM,c:'#7ef0c8'});fx.push({x:o.x,y:o.y,ring:1,l:.22,L:.22,r:ORB_BOOM*.6,c:'#e8fff6'});impact(o.x,o.y,o.f,1);impact(o.x,o.y,-o.f,1);
+    if(!(G.style==='cma'&&CORB.complete&&CORB.width)){fx.push({x:o.x,y:o.y,ring:1,l:.35,L:.35,r:ORB_BOOM,c:'#7ef0c8'});fx.push({x:o.x,y:o.y,ring:1,l:.22,L:.22,r:ORB_BOOM*.6,c:'#e8fff6'});impact(o.x,o.y,o.f,1);impact(o.x,o.y,-o.f,1)} /* 유수권 그림 구체일 땐 폭발 원형 효과 뺌 (사용자, 폭발 그림 받을 예정) */
     if(S2.ember)for(const ox of[-70,0,70])fires.push({x:o.x+ox,y:FL,l:2.4,src:o,dm:S2.dmg*ORB_BD*S2.ember})}} /* 남는 기운: 폭발 자리에 불꽃 바닥 */
   orbs=orbs.filter(o=>!o.done);
  for(const q of fires){q.l-=dt;for(const e of G.en)if(!e.dead&&overlap({x:q.x-38,y:q.y-34,w:76,h:34},box(e))&&!(((e.fireM||(e.fireM=new Map())).get(q.src)||0)>t)){e.fireM.set(q.src,t+.45);dmgE(e,q.dm,60,q.x,true)}
@@ -1135,8 +1136,7 @@ const DX=RW-132;
   g.restore()}
   for(const o of orbs){const q=Math.min(1,o.t/.25),end=Math.max(0,(o.t-(ORB_T-.25))/.25),R=(30+20*q+Math.sin(t*30)*3)*(1-end*.35); /* 원기참 (임시 그림): 소용돌이치는 옥빛 구체, 터지기 직전 작게 응축 */
    if(CORB.complete&&CORB.width){const gk=o.t<.42?Math.min(5,Math.floor(o.t/.07)):3+(((t*14)|0)%3),D=ORB_DRAW*(1-end*.4)*(1+Math.sin(t*30)*.03); /* 그림 구체: 0.42초 동안 커지고, 이후 큰 세 장을 돌려가며 회전, 터지기 직전 응축 */
-    g.save();g.translate(o.x,o.y);g.globalCompositeOperation='lighter';g.rotate(-t*5*o.f);g.drawImage(CORB,gk*COS,0,COS,COS,-D/2,-D/2,D,D);if(end>0&&((t*30)|0)%2){g.globalAlpha=.5;g.drawImage(CORB,gk*COS,0,COS,COS,-D/2,-D/2,D,D)}g.rotate(t*5*o.f);
-    g.globalAlpha=.35;g.strokeStyle='#7ee8ff';g.lineWidth=2;g.beginPath();g.arc(0,0,ORB_PULL*(1-((t*1.5)%1)),0,7);g.stroke();g.restore();continue}
+    g.save();g.translate(o.x,o.y);g.globalCompositeOperation='lighter';g.rotate(-t*5*o.f);g.drawImage(CORB,gk*COS,0,COS,COS,-D/2,-D/2,D,D);if(end>0&&((t*30)|0)%2){g.globalAlpha=.5;g.drawImage(CORB,gk*COS,0,COS,COS,-D/2,-D/2,D,D)}g.restore();continue} /* 끌어당김 원형 표시는 뺌 (사용자) */
    g.save();g.translate(o.x,o.y);g.globalCompositeOperation='lighter';g.globalAlpha=.25;g.fillStyle='#2fbf8f';g.beginPath();g.arc(0,0,R*2.2,0,7);g.fill();
    g.globalAlpha=.85;g.fillStyle='#7ef0c8';g.beginPath();g.arc(0,0,R,0,7);g.fill();g.globalAlpha=1;g.fillStyle=end>0&&((t*30)|0)%2?'#ffffff':'#e8fff6';g.beginPath();g.arc(0,0,R*.55,0,7);g.fill();
    g.rotate(t*9*o.f);g.strokeStyle='#e8fff6';g.lineWidth=4;g.lineCap='round';for(let k=0;k<3;k++){g.rotate(Math.PI*2/3);g.beginPath();g.arc(0,0,R*1.45,0,1.4);g.stroke()}
