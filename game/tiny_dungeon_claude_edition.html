@@ -403,8 +403,10 @@ function drawSpr(p){
 if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g.globalAlpha=.12*(4-i);g.drawImage(IMG,sx,sy,FW,FH,-dw/2-i*38,-SB*SS*k,dw,dh)}}
  {const mb=p.atk>0&&MOVES[p.last]&&MOVES[p.last].both&&!(f>=600);g.save();if(mb)g.scale(Math.cos((1-p.atk/(p.atkD||ATK))*Math.PI*2),1); /* 선풍각: 몸이 빙글 돌아 앞뒤를 봄 */
   g.globalAlpha=ga;const wind=G.c.sp&&G.c.sp.orb&&p.spT>0&&orbs.length&&!(p.spT>SP_T-SP_REL);
-  if(f>=1000&&cmaIdle){g.drawImage(CU9,(f-1000)*CUW,0,CUW,FH,-CUX*SS*k,-SB*SS*k,CUW*SS*k,dh); /* 유수권 U9: 넓은 칸 */
-   if(wind){g.globalAlpha=.5;g.strokeStyle='#e8fff6';g.lineWidth=2;for(let i=0;i<5;i++){const ph=(t*3.2+i*.37)%1,yy=-170+i*34,x=40-ph*230;g.beginPath();g.moveTo(x,yy);g.lineTo(x-26-ph*20,yy+2);g.stroke()}g.globalAlpha=ga}} /* 앞에서 불어오는 기의 바람 줄기 (그림에 머리·옷 휘날림이 있어 몸 출렁임은 끔) */
+  if(f>=1000&&cmaIdle){const sx9=(f-1000)*CUW,x9=-CUX*SS*k,y9=-SB*SS*k,sc=dh/FH;
+   if(wind){const cut=FH*.8;g.drawImage(CU9,sx9,cut,CUW,FH-cut,x9,y9+cut*sc,CUW*SS*k,(FH-cut)*sc);const N=16;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=1-j/N,ox=-(2+Math.sin(t*26+j*.9)*2.5)*w*w*3;g.drawImage(CU9,sx9,a,CUW,b-a+.6,x9+ox,y9+a*sc,CUW*SS*k,(b-a+.6)*sc)}} /* 원기참 버티는 중: 위쪽(머리·머리끈·옷자락)을 가로 띠로 잘라 뒤로 출렁이게 해서 휘날리는 느낌 (사용자 요청, 발은 고정) */
+   else g.drawImage(CU9,sx9,0,CUW,FH,x9,y9,CUW*SS*k,dh); /* 유수권 U9: 넓은 칸 */
+   if(wind){g.globalAlpha=.5;g.strokeStyle='#e8fff6';g.lineWidth=2;for(let i=0;i<5;i++){const ph=(t*3.2+i*.37)%1,yy=-170+i*34,x=40-ph*230;g.beginPath();g.moveTo(x,yy);g.lineTo(x-26-ph*20,yy+2);g.stroke()}g.globalAlpha=ga}} /* 앞에서 불어오는 기의 바람 줄기 */
   else if(wind){ /* 원기참 버티는 중: 위쪽(머리·후드·어깨)을 가로 띠로 잘라 뒤로 출렁이게 해서 머리카락·옷이 휘날리는 느낌 (전용 그림 U9 나오기 전 임시, 2026-12-10 사용자 요청) */
    const cut=FH*.5,y0=-SB*SS*k,sc=dh/FH;g.drawImage(IMG,sx,sy+cut,FW,FH-cut,-dw/2,y0+cut*sc,dw,(FH-cut)*sc);
    const N=10;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=1-j/N,ox=-(2+Math.sin(t*26+j*.9)*2.5)*w*w*3;g.drawImage(IMG,sx,sy+a,FW,b-a+.6,-dw/2+ox,y0+a*sc,dw,(b-a+.6)*sc)}
