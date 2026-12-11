@@ -377,6 +377,7 @@ function styleSheet(img,key){if(!img.complete||!img.width)return img;const k=key
  for(let i=0;i<d.length;i+=4){if(d[i+3]<10)continue;const r=d[i],g=d[i+1],b=d[i+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b);
   if(mx-mn<30&&mx>=80&&mx<=205){const l=(r+g+b)/3;d[i]=Math.min(255,l*1.45);d[i+1]=l*.36;d[i+2]=l*.4}} /* 회색 옷(채도 낮은 중간 밝기)만 진홍색으로. 피부·붕대(밝음), 머리·윤곽선(어두움), 빨간 신발(채도 높음)은 그대로 */
  x.putImageData(id,0,0);return RECOL[k]=c}
+const CMA_BIG_FIX=.89; /* 철산고·흘려내기·선풍각·공중 내려찍기 그림은 머리가 대기 그림보다 약 12% 커서 줄여 그림 (머리~턱 38px → 34px) */
 function drawSpr(p){
  if(S==='dead'&&G.style==='cma'&&CDEATH.complete&&CDEATH.width){const e=t-p.deadAt;let k=0;while(k<3&&e>=CDEATH_T[k])k++;let ph=0;if(k===3&&e>=CDEATH_T[2]+.5){ph=((e-CDEATH_T[2]-.5)/CD_SNORE)%2;k=ph<1?4:5} /* 유수권: 자는 척 → 코 골기 반복 */
   g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);g.imageSmoothingEnabled=true;
@@ -388,7 +389,7 @@ function drawSpr(p){
   g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);g.imageSmoothingEnabled=true;
   g.drawImage(D,k*DW,0,DW,FH,-56*SS,-SB*SS,DW*SS,FH*SS);g.restore();return}
  const f0=sprFrame(p),f=f0>=100&&!(CACT.complete&&CACT.width)?0:f0,cmaIdle=G.style==='cma'&&(f<4||f>=100)&&CIDLE.complete&&CIDLE.width,cmaRun=f>=200&&f<300; /* 유수권 서 있기(U1)·기 고르기(U2): 치파오 전용 그림 */
- const IMG=cmaIdle?(f>=800?CPAR:f>=700?CSH:f>=500?CATK:f>=400?CHIT:f>=300?CJMP:f>=200?CRUN:f>=100?CACT:CIDLE):G.c.spr===2&&SPR2.complete?SPR2:G.style==='cma'?styleSheet(SPR,'cma'):SPR,sx=(f>=800?f-800:f>=700?f-700:f>=500?f-500:f>=400?f-400:f>=300?f-300:f>=200?f-200:f>=100?f-100:f%4)*FW,sy=cmaIdle?0:(f>>2)*FH,k=cmaIdle?CIDLE_SCL:(SCL[f]||1),dw=FW*SS*k,dh=FH*SS*k;
+ const IMG=cmaIdle?(f>=800?CPAR:f>=700?CSH:f>=500?CATK:f>=400?CHIT:f>=300?CJMP:f>=200?CRUN:f>=100?CACT:CIDLE):G.c.spr===2&&SPR2.complete?SPR2:G.style==='cma'?styleSheet(SPR,'cma'):SPR,sx=(f>=800?f-800:f>=700?f-700:f>=500?f-500:f>=400?f-400:f>=300?f-300:f>=200?f-200:f>=100?f-100:f%4)*FW,sy=cmaIdle?0:(f>>2)*FH,k=cmaIdle?CIDLE_SCL*(f>=700&&f<1100?CMA_BIG_FIX:1):(SCL[f]||1),dw=FW*SS*k,dh=FH*SS*k;
  g.save();g.translate(Math.round(p.x),Math.round(p.y));g.scale(p.f,1);
   let rot=0,ox=0;
  if(f>=4&&f<=7&&p.gr){const lv=Math.min(1,Math.abs(p.vx)/RUN_REF)*RUN_LEAN;g.rotate(lv)} /* 걸을 때 몸을 살짝 앞으로 (발 기준 회전) */
