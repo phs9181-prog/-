@@ -357,14 +357,14 @@ if(p.roll>0&&G.style==='cma'&&G.c.dodge==='parry'&&CPAR.complete&&CPAR.width){co
  if(p.dk>0&&G.style==='cma'&&CU9.complete&&CU9.width)return t-(p.dkAt||0)<.09?1002:1003; /* 유수권 내려찍기 (U9): 무릎 올림 → 내리꽂기 */
  if(p.dk>0)return 29; /* 내려찍기 (임시: 몸 뻗은 그림을 아래로 기울임) */
  if(p.spinT>0)return 29;
- if(p.flip>0)return 10;
+ if(p.flip>0)return cmaJ()?302:10;
  if(p.dash>0){if(p.dKind==='sh'){if(G.style==='cma'&&CSH.complete&&CSH.width){const q=1-p.dash/SH_T;return q<.15?701:q<.3?702:q<.55?703:q<.8?704:705}return 14} /* 유수권 철산고 (U8): 웅크림 → 어깨 돌림 → 돌진 */const a=1-p.dash/DASH_T;return a<.2?10:29} /* 날아차기: 웅크려 도약(10) → 몸을 뻗음(29, 임시 그림) + 다리 궤적 */
  if(p.landT>0&&p.gr&&!(p.atk>0))return cmaJ()?(p.landT>LAND_T*.45?304:305):p.landT>LAND_T*.45?32:33; /* 착지 2프레임 (행 8): 깊게 웅크림 → 가드로 일어남 */
 if(p.atk>0){const a=1-p.atk/(p.atkD||ATK);if(G.style==='cma'&&p.last>=2&&CKICK.complete&&CKICK.width)return p.last===2?(a<.3?601:602):(CSPN.complete&&CSPN.width?(a<.1?901:a<.22?902:a<.42?903:a<.62?904:905):a<CK_SPIN?603:604); /* 유수권 소퇴·선풍각 (U7) */
  if(MOVES[p.last].kick)return a<.3?10:30; /* 발차기: 임시로 웅크림 → 대시 멈춤 그림 + 다리 궤적 */
  if(G.style==='cma'&&p.last<2&&CATK.complete&&CATK.width)return 500+p.last*2+(a<.3?0:1); /* 유수권 장타·쌍장 (U6) */
  return a<.25?12:a<.7?(p.last===0?13:14):15}
- if(!p.gr){const v=p.vy;if(cmaJ())return v<-80?301:v<100?302:303; /* 유수권 점프 (U4) */return v<-350?8:v<-80?9:v<100?10:11}
+ if(!p.gr){const v=p.vy;if(cmaJ())return v<-80?301:v<100?302:303; /* 2단 점프는 웅크림 그림을 돌려 공중제비 */ /* 유수권 점프 (U4) */return v<-350?8:v<-80?9:v<100?10:11}
  if(Math.abs(p.vx)>10){const k=((p.runPh||0)|0)%4;if(G.style==='cma'&&CRUN.complete&&CRUN.width)return 200+k; /* 유수권 달리기 (U3) */return Math.abs(p.vx)>=RUN_REF*RUN_MIN?RUN_SEQ[k]:4+k} /* 빠르면 달리기, 느리면(입장 연출 등) 걷기 */
  if(p.idleT>IDLE_WAIT&&G.style==='cma'){const u=(p.idleT-IDLE_WAIT)/CACT_DT,k=Math.min(Math.floor(u),CACT_SEQ.length-1),fr=u-k,m=(fr-(1-CACT_MIX))/CACT_MIX;if(k<CACT_SEQ.length-1&&m>0)XF={f:CACT_SEQ[k+1],a:m};return CACT_SEQ[k]} /* 유수권: 가만히 있으면 기 고르기 (U2) */
  if(p.idleT>IDLE_WAIT&&G.style!=='cma'){const k=Math.floor((p.idleT-IDLE_WAIT)/WRAP_DT);return WRAP_SEQ[Math.min(k,WRAP_SEQ.length-1)]} /* 가만히 있으면 붕대 감기 */
@@ -428,7 +428,13 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g
  /* 주먹·발 잔상: 실제 공격 판정 끝까지 뻗는 잔상으로 사거리를 보여줌 */
  if(p.atk>0&&G.stats){const m=MOVES[p.last],el=p.atkD-p.atk,a0=m.a-.03,a1=m.b+.07;
   if(el>=a0&&el<=a1){const q=(el-a0)/(a1-a0),reach=16+G.stats.reach+m.ext,yy=m.kick?-84:(p.last===0?-122:-114),x0=30,x1=x0+(reach-x0)*Math.min(1,q*2.2),al=(1-Math.max(0,q-.45)/.55);
-    if(m.both){ /* 선풍각: 몸 둘레를 한 바퀴 도는 옥빛 궤적 */
+    if(G.style==='cma'){g.save();g.globalAlpha=.32*al;g.strokeStyle=g.fillStyle='#dff6ff';g.lineCap='round'; /* 유수권: 공격 효과는 한 색, 반투명 (사용자 2026-12-11) */
+     if(m.both){const R=Math.max(100,reach),sw=Math.min(1,q*1.7),a0=-Math.PI/2,a1=a0+Math.PI*2*sw;g.translate(0,-104);g.scale(1,.42);const gr=g.createRadialGradient(0,0,R*.45,0,0,R);gr.addColorStop(0,'rgba(223,246,255,0)');gr.addColorStop(.25,'rgba(223,246,255,1)');gr.addColorStop(1,'rgba(223,246,255,0)');g.fillStyle=gr;g.globalAlpha=.42*al;g.beginPath();g.arc(0,0,R,a0,a1);g.arc(0,0,R*.45,a1,a0,true);g.closePath();g.fill()} /* 선풍각: 발끝이 그리는 고리, 바깥으로 갈수록 투명 */
+     else if(m.low){const fx=81,fy=-50,e=Math.min(1,q*2.2),gr=g.createLinearGradient(14,-6,fx+16,fy-6);gr.addColorStop(0,'rgba(223,246,255,0)');gr.addColorStop(.75,'rgba(223,246,255,1)');gr.addColorStop(1,'rgba(223,246,255,0)');g.strokeStyle=gr;g.globalAlpha=.45*al;g.lineWidth=10;g.beginPath();g.moveTo(14,-6);g.quadraticCurveTo(50,-8,14+(fx+10-14)*e,-6+(fy-4+6)*e);g.stroke()} /* 소퇴: 발끝 위치까지 쓸어 올리는 궤적 */
+     else if(m.kick){const R=(reach-16)*(.85+.15*Math.min(1,q*2)),cx=16,cy=-72,aE=Math.asin(Math.min(1,(cy*-1-6)/R)),sw=Math.min(1,q*1.8),b0=-1.0,b1=b0+(aE-b0)*sw,tail=Math.max(b0,b1-1.2);g.lineWidth=13;g.beginPath();g.arc(cx,cy,R,tail,b1);g.stroke()}
+     else{const HD=p.last===0?[61,-98]:[63,-102],hx=HD[0],hy=HD[1],e=Math.max(10,reach-hx)*Math.min(1,q*2.2),bx=hx-26,tx=hx+e,gr=g.createLinearGradient(bx,0,tx+6,0);gr.addColorStop(0,'rgba(223,246,255,0)');gr.addColorStop(.35,'rgba(223,246,255,1)');gr.addColorStop(1,'rgba(223,246,255,0)');g.fillStyle=gr;g.globalAlpha=.45*al;g.beginPath();g.moveTo(bx,hy-3);g.lineTo(hx,hy-9);g.lineTo(tx,hy-4);g.lineTo(tx+6,hy);g.lineTo(tx,hy+4);g.lineTo(hx,hy+9);g.lineTo(bx,hy+3);g.closePath();g.fill()} /* 장타·쌍장: 그림 속 손끝 위치에서 앞으로 밀려 나가는 장풍, 끝으로 갈수록 투명 */
+     g.restore()}
+    else if(m.both){ /* 선풍각: 몸 둘레를 한 바퀴 도는 옥빛 궤적 */
      const R=reach*.95,sw=Math.min(1,q*1.7);for(let k=0;k<3;k++){g.globalAlpha=(.5-k*.14)*al;g.strokeStyle=k?'#7ef0c8':'#e8fff6';g.lineWidth=(k?14:6)+k*5;g.lineCap='round';g.beginPath();g.ellipse(0,-84,Math.max(1,R-k*10),Math.max(1,(R-k*10)*.42),0,-Math.PI/2,-Math.PI/2+Math.PI*2*sw);g.stroke()}g.globalAlpha=1}
     else if(m.low){ /* 소퇴: 바닥을 쓸어 올리는 궤적 */
      g.globalAlpha=.6*al;g.strokeStyle='#7ef0c8';g.lineWidth=13;g.lineCap='round';g.beginPath();g.moveTo(x0,-18);g.quadraticCurveTo((x0+x1)/2,-2,x1,-34);g.stroke();g.globalAlpha=.8*al;g.strokeStyle='#e8fff6';g.lineWidth=4;g.stroke();g.globalAlpha=1}
@@ -442,10 +448,13 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g
    g.globalAlpha=.9*al;g.strokeStyle=G.style==='cma'?'#7ef0c8':'#cfe8ff';g.lineWidth=3;g.beginPath();g.arc(x1,yy,G.style==='cma'?18:12,-1.2,1.2);g.stroke();g.globalAlpha=1}}}
  /* 발차기 궤적 (임시 그림: 하얀 초승달) */
 const qi=G.c.sp&&G.c.sp.wave==='qi',kk=p.dk>0?-1:p.dash>0&&p.dKind!=='sh'?.3+.4*(1-p.dash/DASH_T):-1,sk=!qi&&p.spT>0&&p.spT<=SP_T-SP_REL?1-p.spT/(SP_T-SP_REL):-1;
-  if(p.dash>0&&p.dKind==='sh'){const q=1-p.dash/SH_T;g.globalAlpha=.55*(1-q*.6);g.fillStyle='#7ef0c8';g.beginPath();g.moveTo(30,-140);g.quadraticCurveTo(110,-70,30,0);g.lineTo(50,-70);g.closePath();g.fill();g.globalAlpha=1} /* 철산고: 앞쪽 기 막 */
+  if(p.dash>0&&p.dKind==='sh'&&G.style==='cma'){const q=1-p.dash/SH_T,gr=g.createLinearGradient(32,0,70,0);gr.addColorStop(0,'rgba(126,240,200,0)');gr.addColorStop(1,'rgba(126,240,200,1)');g.globalAlpha=.8*(1-q*.6);g.fillStyle=gr;g.beginPath();g.moveTo(30,-140);g.quadraticCurveTo(110,-70,30,0);g.lineTo(50,-70);g.closePath();g.fill();g.globalAlpha=1} /* 유수권 철산고: 앞쪽 기 막, 몸 쪽으로 갈수록 투명 (사용자 2026-12-11) */
+  else if(p.dash>0&&p.dKind==='sh'){const q=1-p.dash/SH_T;g.globalAlpha=.55*(1-q*.6);g.fillStyle='#7ef0c8';g.beginPath();g.moveTo(30,-140);g.quadraticCurveTo(110,-70,30,0);g.lineTo(50,-70);g.closePath();g.fill();g.globalAlpha=1} /* 철산고: 앞쪽 기 막 */
   if(qi&&p.spT>0&&G.style==='cma'&&CQI.complete&&CQI.width){} /* 유수권 원기참: 내민 손바닥에 푸른 기 (사용자 2026-12-11, 손바닥 아래 임시 구체 대신) */
   else if(qi&&p.spT>0&&p.spT<=SP_T-SP_REL){const q=1-p.spT/(SP_T-SP_REL);const hx=CQI.complete&&CQI.width&&G.style==='cma'?52:70,hy=hx===52?-90:-104;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=(1-q)*.7;g.fillStyle='#3fb8ff';g.beginPath();g.arc(hx,hy,24+q*36,0,7);g.fill();g.globalAlpha=(1-q);g.fillStyle='#e8fbff';g.beginPath();g.arc(hx,hy,10+q*18,0,7);g.fill();g.restore();g.globalAlpha=1} /* 원기참: 내민 두 손바닥에서 기가 터져 나감 */
-  if(p.roll>0&&G.c.dodge==='parry'){const a=1-p.roll/ROLL_T,on=a*ROLL_T<PARRY_WIN||p.parried;g.globalAlpha=(on?.75:.3)*(1-a*.5);g.strokeStyle=p.parried?'#e8fff6':'#7ef0c8';g.lineWidth=p.parried?8:5;g.lineCap='round';g.beginPath();g.arc(10,-80,78,-1.3+a*2.4,.2+a*2.4);g.stroke();g.globalAlpha=1} /* 흘려내기: 몸 앞을 감싸 도는 옥빛 호 */
+  if(p.roll>0&&G.c.dodge==='parry'&&G.style==='cma'&&CPAR.complete&&CPAR.width){const a=1-p.roll/ROLL_T,cx=6,cy=-104,R=112,A0=.45,A1=-2.35,hd=Math.max(0,Math.min(1,(a-.08)/.6)),fade=a>.72?1-(a-.72)/.28:1,L=.55; /* 흘려내기: 손 앞에서 머리 위까지 크게 휘두르는 바깥 궤적, 꼬리는 투명 (사용자 2026-12-11) */
+   g.save();g.lineCap='butt';g.strokeStyle='#dff6ff';const N=22,u0=Math.max(0,hd-L);for(let i=0;i<N;i++){const ua=u0+(hd-u0)*i/N,ub=u0+(hd-u0)*(i+1)/N,w=(i+1)/N,aa=A0+(A1-A0)*ua,ab=A0+(A1-A0)*ub;g.globalAlpha=.55*w*fade;g.lineWidth=3+13*w;g.beginPath();g.arc(cx,cy,R,aa,ab,true);g.stroke()}g.restore();g.globalAlpha=1}
+  else if(p.roll>0&&G.c.dodge==='parry'){const a=1-p.roll/ROLL_T,on=a*ROLL_T<PARRY_WIN||p.parried;g.globalAlpha=(on?.75:.3)*(1-a*.5);g.strokeStyle=p.parried?'#e8fff6':'#7ef0c8';g.lineWidth=p.parried?8:5;g.lineCap='round';g.beginPath();g.arc(10,-80,78,-1.3+a*2.4,.2+a*2.4);g.stroke();g.globalAlpha=1} /* 흘려내기: 몸 앞을 감싸 도는 옥빛 호 */
  if(kk>.25&&kk<.75||sk>=0){const q=sk>=0?sk:(kk-.25)*2,big=sk>=0;g.globalAlpha=(1-q)*.9;g.strokeStyle=big?'#9fe0ff':'#fff';g.lineWidth=big?14:9;g.lineCap='round';
   g.beginPath();g.arc(20,-70,big?110:80,-1.1+q*.6,.7+q*.5);g.stroke();g.lineWidth=big?5:3;g.strokeStyle='#fff';g.beginPath();g.arc(20,-70,big?96:68,-1+q*.6,.6+q*.5);g.stroke()}
  if(p.spT>SP_T-SP_REL){const q=(SP_T-p.spT)/SP_REL;g.globalAlpha=.4+q*.5;g.strokeStyle=qi?'#7ef0c8':'#9fe0ff';g.lineWidth=4+q*4;g.beginPath();g.arc(0,-70,120-q*80,0,7);g.stroke()} /* 필살기 모으기: 기가 모이는 고리 */
