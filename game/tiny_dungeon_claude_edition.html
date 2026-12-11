@@ -346,7 +346,7 @@ function sprFrame(p){
  XF=null;
  if(S==='dead')return 11;
  if(p.hurtT>0)return G.style==='cma'&&CHIT.complete&&CHIT.width?(p.hurtT>.15?401:400):p.hurtT>.15?21:20; /* 피격: 21 고개 젖힘 → 20 가드 회복 (행 5) */
-if(p.roll>0&&G.style==='cma'&&G.c.dodge==='parry'&&CPAR.complete&&CPAR.width){const a=1-p.roll/ROLL_T;return p.parried?(a<.6?803:804):(a<.35?801:802)} /* 유수권 흘려내기 (U8): 받을 준비 → 쓸어냄, 흘려내면 팔을 뻗음 */
+if(p.roll>0&&G.style==='cma'&&G.c.dodge==='parry'&&CPAR.complete&&CPAR.width){const a=1-p.roll/ROLL_T;return a<.2?801:a<.4?802:a<.65?803:804} /* 유수권 흘려내기 (U8): 받을 준비 → 쓸어냄 → 팔을 휘둘러 뻗음 (쳐낸 게 없어도 항상, 사용자 2026-12-11) */
  if(p.roll>0)return G.c.dodge==='cart'?29:G.c.dodge==='parry'?(p.parried?14:0):10; /* 회피: 격투가는 옆돌기(몸을 편 그림 29를 회전), 그 외는 웅크려 구르기(10) - 임시 그림 */
  if(p.spT>0)return p.spT>SP_T-SP_REL?10:(G.c.sp.wave==='qi'?14:30); /* 필살기: 웅크려 모았다가(10) 뻗음(30) - 임시 그림 */
  if(p.dk>0)return 29; /* 내려찍기 (임시: 몸 뻗은 그림을 아래로 기울임) */
