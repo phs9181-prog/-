@@ -349,7 +349,7 @@ function sprFrame(p){
  if(p.hurtT>0)return G.style==='cma'&&CHIT.complete&&CHIT.width?(p.hurtT>.15?401:400):p.hurtT>.15?21:20; /* 피격: 21 고개 젖힘 → 20 가드 회복 (행 5) */
 if(p.roll>0&&G.style==='cma'&&G.c.dodge==='parry'&&CPAR.complete&&CPAR.width){const a=1-p.roll/ROLL_T;return a<.2?801:a<.4?802:a<.65?803:804} /* 유수권 흘려내기 (U8): 받을 준비 → 쓸어냄 → 팔을 휘둘러 뻗음 (쳐낸 게 없어도 항상, 사용자 2026-12-11) */
  if(p.roll>0)return G.c.dodge==='cart'?29:G.c.dodge==='parry'?(p.parried?14:0):10; /* 회피: 격투가는 옆돌기(몸을 편 그림 29를 회전), 그 외는 웅크려 구르기(10) - 임시 그림 */
- if(p.spT>0&&G.style==='cma'&&CU9.complete&&CU9.width)return p.spT>SP_T-SP_REL?1000:1001; /* 유수권 원기참 (U9): 두 손 내밂 → 구체가 터질 때까지 버팀 */
+ if(p.spT>0&&G.style==='cma'&&CU9.complete&&CU9.width)return 1000; /* 유수권 원기참 (U9): 두 손 내민 자세로 구체가 터질 때까지 버팀. 버팀 그림(1001)은 허리가 너무 젖혀져서 안 씀 (사용자 2026-12-11) */
  if(p.spT>0)return p.spT>SP_T-SP_REL?10:(G.c.sp.wave==='qi'?14:30); /* 필살기: 웅크려 모았다가(10) 뻗음(30) - 임시 그림 */
  if(p.dk>0&&G.style==='cma'&&CU9.complete&&CU9.width)return t-(p.dkAt||0)<.09?1002:1003; /* 유수권 내려찍기 (U9): 무릎 올림 → 내리꽂기 */
  if(p.dk>0)return 29; /* 내려찍기 (임시: 몸 뻗은 그림을 아래로 기울임) */
@@ -404,7 +404,7 @@ if(p.dash>0){g.rotate(p.dKind==='sh'?(f>=700?0:.2):-.12);for(let i=3;i>=1;i--){g
  {const mb=p.atk>0&&MOVES[p.last]&&MOVES[p.last].both&&!(f>=600);g.save();if(mb)g.scale(Math.cos((1-p.atk/(p.atkD||ATK))*Math.PI*2),1); /* 선풍각: 몸이 빙글 돌아 앞뒤를 봄 */
   g.globalAlpha=ga;const wind=G.c.sp&&G.c.sp.orb&&p.spT>0&&orbs.length&&!(p.spT>SP_T-SP_REL);
   if(f>=1000&&cmaIdle){const sx9=(f-1000)*CUW,x9=-CUX*SS*k,y9=-SB*SS*k,sc=dh/FH;
-   if(wind){const cut=FH*.8;g.drawImage(CU9,sx9,cut,CUW,FH-cut,x9,y9+cut*sc,CUW*SS*k,(FH-cut)*sc);const N=16;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=1-j/N,ox=-(2+Math.sin(t*26+j*.9)*2.5)*w*w*3;g.drawImage(CU9,sx9,a,CUW,b-a+.6,x9+ox,y9+a*sc,CUW*SS*k,(b-a+.6)*sc)}} /* 원기참 버티는 중: 위쪽(머리·머리끈·옷자락)을 가로 띠로 잘라 뒤로 출렁이게 해서 휘날리는 느낌 (사용자 요청, 발은 고정) */
+   if(wind){const cut=FH*.8;g.drawImage(CU9,sx9,cut,CUW,FH-cut,x9,y9+cut*sc,CUW*SS*k,(FH-cut)*sc);const N=16;for(let j=0;j<N;j++){const a=cut*j/N,b=cut*(j+1)/N,w=Math.max(0,1-j/(N*.55)),ox=-(1+Math.sin(t*26+j*.9)*1.4)*w*w*2.2;g.drawImage(CU9,sx9,a,CUW,b-a+.6,x9+ox,y9+a*sc,CUW*SS*k,(b-a+.6)*sc)}} /* 원기참 버티는 중: 위쪽(머리·머리끈·옷자락)을 가로 띠로 잘라 뒤로 출렁이게 해서 휘날리는 느낌 (사용자 요청, 발은 고정) */
    else g.drawImage(CU9,sx9,0,CUW,FH,x9,y9,CUW*SS*k,dh); /* 유수권 U9: 넓은 칸 */
    if(wind){g.globalAlpha=.5;g.strokeStyle='#e8fff6';g.lineWidth=2;for(let i=0;i<5;i++){const ph=(t*3.2+i*.37)%1,yy=-170+i*34,x=40-ph*230;g.beginPath();g.moveTo(x,yy);g.lineTo(x-26-ph*20,yy+2);g.stroke()}g.globalAlpha=ga}} /* 앞에서 불어오는 기의 바람 줄기 */
   else if(wind){ /* 원기참 버티는 중: 위쪽(머리·후드·어깨)을 가로 띠로 잘라 뒤로 출렁이게 해서 머리카락·옷이 휘날리는 느낌 (전용 그림 U9 나오기 전 임시, 2026-12-10 사용자 요청) */
